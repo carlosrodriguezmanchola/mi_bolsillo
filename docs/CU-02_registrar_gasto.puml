@@ -1,0 +1,53 @@
+@startuml CU-02_registrar_gasto
+title CU-02 Registrar gasto - Mi Bolsillo
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Usuario" as usuario
+
+rectangle "Mi Bolsillo" {
+  usecase "Registrar gasto" as CU02
+  usecase "Validar datos del gasto" as VAL
+  usecase "Seleccionar categoría" as CAT
+  usecase "Actualizar balance disponible" as BAL
+  usecase "Actualizar consumo del presupuesto" as PRE
+  usecase "Alertar presupuesto excedido" as ALE
+  usecase "Mostrar mensaje de error" as ERR
+}
+
+usuario --> CU02
+CU02 ..> VAL : <<include>>
+CU02 ..> CAT : <<include>>
+CU02 ..> BAL : <<include>>
+CU02 ..> PRE : <<include>>
+ALE ..> PRE : <<extend>>
+ERR ..> VAL : <<extend>>
+
+note right of CU02
+  **Actor:** Usuario
+  **Precondición:** el usuario está en el apartado "Gastos".
+  **Datos:** descripción, valor, fecha, categoría,
+  método de pago.
+
+  **Flujo principal:**
+  1. El usuario abre el formulario "Registrar gastos".
+  2. Ingresa descripción, valor y fecha.
+  3. Selecciona la categoría y el método de pago.
+  4. Presiona "Agregar gasto".
+  5. El sistema valida los datos.
+  6. El sistema guarda el gasto y lo muestra en "Mis gastos".
+  7. El sistema actualiza el total de gastos, el balance
+     y el porcentaje usado del presupuesto de la categoría.
+
+  **Flujos alternos:**
+  5a. Faltan campos obligatorios o el valor no es
+      un número mayor que cero: el sistema muestra
+      un mensaje de error y no guarda el registro.
+  7a. El gasto supera el límite del presupuesto de la
+      categoría: el sistema registra el gasto y muestra
+      una alerta de presupuesto excedido.
+
+  **Postcondición:** el gasto queda registrado y el
+  balance disponible disminuye.
+end note
+@enduml

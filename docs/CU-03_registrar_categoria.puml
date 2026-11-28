@@ -1,0 +1,43 @@
+@startuml CU-03_registrar_categoria
+title CU-03 Registrar categoría - Mi Bolsillo
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Usuario" as usuario
+
+rectangle "Mi Bolsillo" {
+  usecase "Registrar categoría" as CU03
+  usecase "Validar datos de la categoría" as VAL
+  usecase "Verificar nombre no duplicado" as DUP
+  usecase "Mostrar mensaje de error" as ERR
+}
+
+usuario --> CU03
+CU03 ..> VAL : <<include>>
+VAL ..> DUP : <<include>>
+ERR ..> VAL : <<extend>>
+
+note right of CU03
+  **Actor:** Usuario
+  **Precondición:** el usuario está en el apartado "Categorías".
+  **Datos:** nombre, tipo (ingreso o gasto), ícono opcional.
+
+  **Flujo principal:**
+  1. El usuario abre el formulario de nueva categoría.
+  2. Escribe el nombre de la categoría.
+  3. Selecciona si es de tipo ingreso o gasto.
+  4. Presiona "Guardar".
+  5. El sistema valida los datos y verifica que no exista
+     otra categoría con el mismo nombre y tipo.
+  6. El sistema guarda la categoría y la muestra en la lista.
+
+  **Flujos alternos:**
+  5a. El nombre está vacío o no se eligió el tipo:
+      el sistema muestra un mensaje de error.
+  5b. Ya existe una categoría con ese nombre y tipo:
+      el sistema avisa y no la duplica.
+
+  **Postcondición:** la categoría queda disponible para
+  clasificar ingresos o gastos según su tipo.
+end note
+@enduml

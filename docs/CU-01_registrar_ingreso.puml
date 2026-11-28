@@ -1,0 +1,45 @@
+@startuml CU-01_registrar_ingreso
+title CU-01 Registrar ingreso - Mi Bolsillo
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Usuario" as usuario
+
+rectangle "Mi Bolsillo" {
+  usecase "Registrar ingreso" as CU01
+  usecase "Validar datos del ingreso" as VAL
+  usecase "Seleccionar categoría" as CAT
+  usecase "Actualizar balance disponible" as BAL
+  usecase "Mostrar mensaje de error" as ERR
+}
+
+usuario --> CU01
+CU01 ..> VAL : <<include>>
+CU01 ..> CAT : <<include>>
+CU01 ..> BAL : <<include>>
+ERR ..> VAL : <<extend>>
+
+note right of CU01
+  **Actor:** Usuario
+  **Precondición:** el usuario está en el apartado "Ingresos".
+  **Datos:** descripción, valor, fecha, categoría,
+  método de recepción.
+
+  **Flujo principal:**
+  1. El usuario abre el formulario "Registrar ingresos".
+  2. Ingresa descripción, valor y fecha.
+  3. Selecciona la categoría y el método de recepción.
+  4. Presiona "Agregar ingreso".
+  5. El sistema valida los datos.
+  6. El sistema guarda el ingreso y lo muestra en "Mis ingresos".
+  7. El sistema actualiza el total de ingresos y el balance.
+
+  **Flujo alterno:**
+  5a. Faltan campos obligatorios o el valor no es
+      un número mayor que cero: el sistema muestra
+      un mensaje de error y no guarda el registro.
+
+  **Postcondición:** el ingreso queda registrado y
+  el balance disponible aumenta.
+end note
+@enduml
