@@ -1,0 +1,46 @@
+@startuml CU-05_registrarse
+title CU-05 Registrarse - Mi Bolsillo
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Usuario" as usuario
+
+rectangle "Mi Bolsillo" {
+  usecase "Registrarse" as CU05
+  usecase "Validar datos de registro" as VAL
+  usecase "Verificar email no registrado" as DUP
+  usecase "Mostrar mensaje de error" as ERR
+}
+
+usuario --> CU05
+CU05 ..> VAL : <<include>>
+VAL ..> DUP : <<include>>
+ERR ..> VAL : <<extend>>
+
+note right of CU05
+  **Actor:** Usuario
+  **Precondición:** el usuario no tiene cuenta y está en la
+  pantalla de registro.
+  **Datos:** nombre, clave, email.
+
+  **Flujo principal:**
+  1. El usuario abre el formulario "Registrarse".
+  2. Ingresa su nombre, su clave y su email.
+  3. Presiona "Crear cuenta".
+  4. El sistema valida los datos y verifica que el email
+     no esté asociado a otra cuenta.
+  5. El sistema crea la cuenta y guarda la clave de forma
+     segura (cifrada).
+  6. El sistema informa que la cuenta fue creada y lleva
+     al usuario a "Iniciar sesión" (CU-04).
+
+  **Flujos alternos:**
+  4a. Falta algún campo o el email no tiene un formato
+      válido: el sistema muestra un mensaje de error.
+  4b. El email ya está registrado: el sistema avisa y
+      no crea la cuenta.
+
+  **Postcondición:** la cuenta queda creada y el usuario
+  puede iniciar sesión con su email y su clave.
+end note
+@enduml

@@ -1,0 +1,47 @@
+@startuml CU-04_iniciar_sesion
+title CU-04 Iniciar sesión - Mi Bolsillo
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Usuario" as usuario
+
+rectangle "Mi Bolsillo" {
+  usecase "Iniciar sesión" as CU04
+  usecase "Validar datos de acceso" as VAL
+  usecase "Verificar credenciales" as CRED
+  usecase "Mostrar mensaje de error" as ERR
+}
+
+usuario --> CU04
+CU04 ..> VAL : <<include>>
+CU04 ..> CRED : <<include>>
+ERR ..> VAL : <<extend>>
+ERR ..> CRED : <<extend>>
+
+note right of CU04
+  **Actor:** Usuario
+  **Precondición:** el usuario ya tiene una cuenta registrada
+  y está en la pantalla de inicio de sesión.
+  **Datos:** email, contraseña.
+
+  **Flujo principal:**
+  1. El usuario abre la pantalla "Iniciar sesión".
+  2. Ingresa su email y su contraseña.
+  3. Presiona "Ingresar".
+  4. El sistema valida que los campos no estén vacíos
+     y que el email tenga un formato válido.
+  5. El sistema verifica que el email y la contraseña
+     correspondan a una cuenta registrada.
+  6. El sistema inicia la sesión y muestra la pantalla principal.
+
+  **Flujos alternos:**
+  4a. Algún campo está vacío o el email no es válido:
+      el sistema muestra un mensaje de error.
+  5a. El email o la contraseña son incorrectos:
+      el sistema muestra un mensaje de error y no
+      inicia la sesión.
+
+  **Postcondición:** el usuario queda autenticado y puede
+  acceder a sus ingresos, gastos y categorías.
+end note
+@enduml
