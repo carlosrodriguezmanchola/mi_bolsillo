@@ -1,0 +1,68 @@
+@startuml MER_mi_bolsillo
+title Modelo Entidad-Relación - Mi Bolsillo
+hide circle
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+' Notación de pie de gallina (IE)
+' PK = llave primaria, FK = llave foránea, * = obligatorio
+
+entity "usuario" as usuario {
+  * id_usuario : INT <<PK>>
+  --
+  * nombre : VARCHAR(100)
+  * email : VARCHAR(150) <<UNIQUE>>
+  * clave : VARCHAR(255)
+}
+
+entity "categoria" as categoria {
+  * id_categoria : INT <<PK>>
+  --
+  * id_usuario : INT <<FK>>
+  * nombre : VARCHAR(80)
+  * tipo : ENUM('ingreso','gasto')
+  icono : VARCHAR(50)
+  limite_presupuesto : DECIMAL(12,2)
+}
+
+entity "subcategoria" as subcategoria {
+  * id_subcategoria : INT <<PK>>
+  --
+  * id_categoria : INT <<FK>>
+  * nombre : VARCHAR(80)
+  icono : VARCHAR(50)
+}
+
+entity "ingreso" as ingreso {
+  * id_ingreso : INT <<PK>>
+  --
+  * id_usuario : INT <<FK>>
+  * id_categoria : INT <<FK>>
+  id_subcategoria : INT <<FK>>
+  * descripcion : VARCHAR(150)
+  * valor : DECIMAL(12,2)
+  * fecha : DATE
+  * metodo_recepcion : VARCHAR(50)
+}
+
+entity "gasto" as gasto {
+  * id_gasto : INT <<PK>>
+  --
+  * id_usuario : INT <<FK>>
+  * id_categoria : INT <<FK>>
+  id_subcategoria : INT <<FK>>
+  * descripcion : VARCHAR(150)
+  * valor : DECIMAL(12,2)
+  * fecha : DATE
+  * metodo_pago : VARCHAR(50)
+}
+
+usuario ||--o{ categoria
+usuario ||--o{ ingreso
+usuario ||--o{ gasto
+categoria ||--o{ subcategoria
+categoria ||--o{ ingreso
+categoria ||--o{ gasto
+subcategoria |o--o{ ingreso
+subcategoria |o--o{ gasto
+@enduml
