@@ -43,6 +43,8 @@ desktop.ini
 *.iws
 *.ipr
 .vscode/
+# Conexión MCP local que crea IntelliJ (apunta a un puerto de cada máquina)
+.mcp.json
 
 # ==================================================================
 # Documentación: imágenes generadas desde PlantUML
