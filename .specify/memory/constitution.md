@@ -125,6 +125,10 @@ puede contradecir esta constitución.
   afectados) o se parte en specs separadas con dependencias explícitas.
 - Antes de integrar: pruebas del backend en verde, contrato validado y clientes compilando.
 - Cambios al MER o a un caso de uso se hacen en `docs/` en el mismo cambio que los requiere.
+- Existe un único `.gitignore` en la raíz del monorepo. No se crean `.gitignore` dentro de las
+  subcarpetas; toda regla nueva se añade en la raíz con la ruta de la carpeta a la que aplica.
+  Las skills de agentes (`.agents/`, `.claude/skills/`) no se versionan; solo
+  `skills-lock.json`.
 
 ## Governance
 
@@ -136,4 +140,4 @@ aclaraciones de redacción. Todo plan (`/speckit-plan`) MUST pasar la verificaci
 constitución, y cualquier desviación se justifica por escrito en la sección de complejidad
 del plan. Las revisiones de código verifican el cumplimiento de estos principios.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
