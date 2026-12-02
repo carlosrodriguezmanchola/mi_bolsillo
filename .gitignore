@@ -1,0 +1,113 @@
+# .gitignore único del monorepo Mi Bolsillo.
+# No se crean .gitignore dentro de las subcarpetas: toda regla nueva va aquí,
+# con la ruta de la carpeta a la que aplica.
+
+# ==================================================================
+# Skills de agentes de IA
+# Se versiona solo skills-lock.json; las skills se reinstalan desde él.
+# Los comandos /speckit-* se regeneran con Spec Kit.
+# ==================================================================
+.agents/
+.claude/skills/
+.claude/settings.local.json
+
+# ==================================================================
+# Spec Kit: estado local de cada máquina
+# ==================================================================
+.specify/feature.json
+.specify/extensions/*/local-config.yml
+.specify/integrations/packages/
+.specify/integrations/packages.json
+
+# ==================================================================
+# Secretos y variables de entorno (se permite .env.example)
+# ==================================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+
+# ==================================================================
+# Sistema operativo y editores
+# ==================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# ==================================================================
+# Documentación: imágenes generadas desde PlantUML
+# ==================================================================
+/out/
+
+# ==================================================================
+# Backend: Java / Spring Boot / Maven (backend-mi-bolsillo/)
+# ==================================================================
+backend-mi-bolsillo/target/
+backend-mi-bolsillo/build/
+backend-mi-bolsillo/dist/
+backend-mi-bolsillo/HELP.md
+backend-mi-bolsillo/.mvn/wrapper/maven-wrapper.jar
+# STS / Eclipse
+backend-mi-bolsillo/.apt_generated
+backend-mi-bolsillo/.classpath
+backend-mi-bolsillo/.factorypath
+backend-mi-bolsillo/.project
+backend-mi-bolsillo/.settings
+backend-mi-bolsillo/.springBeans
+backend-mi-bolsillo/.sts4-cache
+# NetBeans
+backend-mi-bolsillo/nbproject/private/
+backend-mi-bolsillo/nbbuild/
+backend-mi-bolsillo/nbdist/
+backend-mi-bolsillo/.nb-gradle/
+
+# ==================================================================
+# Node (web/ y mobile/)
+# ==================================================================
+node_modules/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+coverage/
+
+# ==================================================================
+# Web: Next.js (web/)
+# ==================================================================
+web/.next/
+web/out/
+web/build/
+web/.vercel
+web/next-env.d.ts
+
+# ==================================================================
+# Mobile: React Native / Expo (mobile/)
+# ==================================================================
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/expo-env.d.ts
+mobile/.kotlin/
+mobile/*.orig.*
+mobile/.metro-health-check*
+# Carpetas nativas generadas por Expo (prebuild)
+mobile/ios/
+mobile/android/
