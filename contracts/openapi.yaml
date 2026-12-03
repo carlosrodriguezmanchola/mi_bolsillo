@@ -1,0 +1,315 @@
+openapi: 3.1.0
+info:
+  title: Mi Bolsillo API
+  version: 1.0.0
+  description: |
+    API REST de Mi Bolsillo. Este archivo es la fuente de verdad de la forma de la API
+    (constitución, principio II): backend y clientes se ajustan a él.
+
+    Esta versión cubre registro, inicio de sesión y renovación de sesión (spec 001-user-auth).
+    Los recursos que se agreguen después (categorías, ingresos, gastos) exigen un token de
+    acceso y se documentan aquí con el esquema de seguridad `bearerAuth`.
+
+    Los mensajes de error (`detail`, `errors[].message`) van en español porque los ve el
+    usuario final.
+servers:
+  - url: http://localhost:8080
+    description: Desarrollo local (el puerto real lo define SERVER_PORT en backend-mi-bolsillo/.env)
+
+tags:
+  - name: Auth
+    description: Registro, inicio de sesión y renovación de sesión
+
+paths:
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      summary: Registrarse (CU-05)
+      description: |
+        Crea una cuenta. No inicia sesión: el usuario debe llamar después a
+        `/api/v1/auth/login`. El email se guarda sin espacios al inicio o al final y en
+        minúsculas, por lo que `Ana@Correo.com` y `ana@correo.com` son el mismo email.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Cuenta creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          description: El email ya pertenece a otra cuenta.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: El email ya está registrado.
+                instance: /api/v1/auth/register
+
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Iniciar sesión (CU-04)
+      description: |
+        Con credenciales correctas entrega un token de acceso (vigencia de 1 hora) y un token
+        de renovación (vigencia de 1 semana). Con credenciales incorrectas responde siempre el
+        mismo mensaje, exista o no el email.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Sesión iniciada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: Email o clave incorrectos.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Email o clave incorrectos.
+                instance: /api/v1/auth/login
+
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshToken
+      summary: Renovar el token de acceso
+      description: |
+        Con un token de renovación vigente entrega un nuevo token de acceso de 1 hora. No
+        entrega un nuevo token de renovación y no extiende la vigencia del actual: una semana
+        después del inicio de sesión el usuario debe iniciar sesión de nuevo.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: Nuevo token de acceso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefreshResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: |
+            El token de renovación está alterado, vencido, firmado con otra clave, es de otro
+            tipo (por ejemplo un token de acceso) o su usuario ya no existe.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: La sesión no es válida o venció. Inicia sesión de nuevo.
+                instance: /api/v1/auth/refresh
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Token de acceso devuelto por `/api/v1/auth/login` o `/api/v1/auth/refresh`, enviado en
+        el encabezado `Authorization: Bearer <token>`. Un token de renovación NO sirve aquí.
+        Sin token, o con uno alterado o vencido, el recurso responde 401.
+
+  responses:
+    ValidationError:
+      description: |
+        La solicitud no es válida. Si algún campo no cumple las reglas, `errors` indica qué campo
+        corregir; si el cuerpo no es un JSON legible, la respuesta no incluye `errors`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblemDetail'
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            detail: Hay campos con errores. Corrígelos e inténtalo de nuevo.
+            instance: /api/v1/auth/register
+            errors:
+              - field: email
+                message: El email no tiene un formato válido.
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Nombre visible del usuario. Puede repetirse entre usuarios.
+          example: Ana Pérez
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          description: Único entre cuentas, sin distinguir mayúsculas. Se ignoran los espacios al inicio y al final.
+          example: ana@correo.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+          writeOnly: true
+          description: Entre 8 y 72 caracteres y como máximo 72 bytes en UTF-8. Distingue mayúsculas y minúsculas.
+          example: unaClaveSegura1
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          example: ana@correo.com
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+          example: unaClaveSegura1
+
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          minLength: 1
+          description: Token de renovación entregado por `/api/v1/auth/login`.
+
+    UserResponse:
+      type: object
+      required: [id, name, email]
+      description: Datos públicos del usuario. Nunca incluye la clave ni su hash.
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: Ana Pérez
+        email:
+          type: string
+          format: email
+          description: Normalizado (sin espacios al inicio o al final y en minúsculas).
+          example: ana@correo.com
+
+    LoginResponse:
+      type: object
+      required: [accessToken, refreshToken, tokenType, accessTokenExpiresIn, refreshTokenExpiresIn]
+      properties:
+        accessToken:
+          type: string
+          description: JWT firmado con HS256 con `token_type = access`. Vigencia de 1 hora.
+        refreshToken:
+          type: string
+          description: JWT firmado con HS256 con `token_type = refresh`. Vigencia de 1 semana.
+        tokenType:
+          type: string
+          enum: [Bearer]
+        accessTokenExpiresIn:
+          type: integer
+          format: int64
+          description: Segundos de vigencia del token de acceso.
+          example: 3600
+        refreshTokenExpiresIn:
+          type: integer
+          format: int64
+          description: Segundos de vigencia del token de renovación.
+          example: 604800
+
+    RefreshResponse:
+      type: object
+      required: [accessToken, tokenType, accessTokenExpiresIn]
+      properties:
+        accessToken:
+          type: string
+          description: JWT con `token_type = access`. Vigencia de 1 hora desde su emisión.
+        tokenType:
+          type: string
+          enum: [Bearer]
+        accessTokenExpiresIn:
+          type: integer
+          format: int64
+          description: Segundos de vigencia del token de acceso.
+          example: 3600
+
+    ProblemDetail:
+      type: object
+      description: Error según RFC 9457. `detail` va en español y nunca expone detalles internos.
+      required: [status, detail]
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+
+    ValidationProblemDetail:
+      allOf:
+        - $ref: '#/components/schemas/ProblemDetail'
+        - type: object
+          properties:
+            errors:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          example: email
+        message:
+          type: string
+          example: El email no tiene un formato válido.
