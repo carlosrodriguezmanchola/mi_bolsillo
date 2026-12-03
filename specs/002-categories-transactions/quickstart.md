@@ -7,9 +7,11 @@ peticiones está en [`/contracts/openapi.yaml`](../../contracts/openapi.yaml) y 
 ## Requisitos
 
 - JDK 25 y PostgreSQL 18 local en ejecución, sin contenedores.
-- Bases vacías `mi_bolsillo` y `mi_bolsillo_test`, y `backend-mi-bolsillo/.env` creado desde
-  `.env.example` (tarea manual T003 de la spec 001, aún sin marcar). `TEST_DB_NAME` nunca igual
-  a `DB_NAME`.
+- Base `mi_bolsillo` y `backend-mi-bolsillo/.env` creado desde `.env.example`.
+- Para las pruebas: una base aparte (`mi_bolsillo_test`) o, como en este equipo, el esquema
+  `pruebas` de `mi_bolsillo` (`CREATE SCHEMA pruebas;` y
+  `TEST_DB_NAME=mi_bolsillo?currentSchema=pruebas`). Las pruebas borran sus tablas: nunca deben
+  apuntar al esquema de desarrollo.
 - Opcional: `APP_TIME_ZONE` en `.env` (por defecto `America/Bogota`).
 
 ## Pruebas automáticas

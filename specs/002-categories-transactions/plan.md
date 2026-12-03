@@ -27,7 +27,7 @@ dependencias nuevas. Detalle de decisiones en [research.md](research.md).
 
 **Storage**: PostgreSQL 18 local; esquema generado por las entidades (`ddl-auto=update`). Cuatro tablas nuevas: `categories`, `subcategories`, `incomes`, `expenses` ([data-model.md](data-model.md)).
 
-**Testing**: JUnit 5 + Mockito (`service`, `shared`), `@WebMvcTest` (`controller`), `@DataJpaTest` (`persistence`) y `@SpringBootTest` + MockMvc (integración); estas dos contra `mi_bolsillo_test` en el PostgreSQL local, sin contenedores.
+**Testing**: JUnit 5 + Mockito (`service`, `shared`), `@WebMvcTest` (`controller`), `@DataJpaTest` (`persistence`) y `@SpringBootTest` + MockMvc (integración); estas dos contra el PostgreSQL local, en el esquema `pruebas` de la base `mi_bolsillo` (decisión del 2026-12-03), sin contenedores.
 
 **Target Platform**: servidor JVM (API REST); desarrollo en Windows.
 
@@ -140,8 +140,10 @@ Antes de crear o modificar Java se invoca la skill `java-springboot` (`CLAUDE.md
 
 ## Riesgos y pendientes heredados
 
-- Faltan por confirmar en la máquina las bases y el `.env` (T003 de 001, sin marcar); sin
-  `mi_bolsillo_test` no pasan las pruebas con base de datos.
+- Una sola base, `mi_bolsillo`, para desarrollo y pruebas (decisión del 2026-12-03): las
+  pruebas usan el esquema `pruebas` con `TEST_DB_NAME=mi_bolsillo?currentSchema=pruebas` en
+  el `.env` local. Sin `currentSchema`, `create-drop` borraría las tablas de desarrollo. T003
+  de 001 sigue sin marcar.
 - La traducción de los errores de la clase base (research R11) cubre la tarea T060 de 001.
 - `spring.jackson.deserialization.accept-float-as-int=false` y `secondPrecision = 0` se
   confirman con sus pruebas (research R6 y R8).

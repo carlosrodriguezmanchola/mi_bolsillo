@@ -246,9 +246,13 @@ de su categoría. Una base de servicio o de repositorio necesitaría un supertip
 
 - **Decisión**: JUnit 5 y Mockito (`service` y `shared`), `@WebMvcTest` (`controller`),
   `@DataJpaTest` (`persistence`) y `@SpringBootTest` + MockMvc (integración), estas dos contra
-  `mi_bolsillo_test` en el PostgreSQL 18 local, sin contenedores. El "mes actual" se prueba con
-  `Clock.fixed`.
-- **Datos compartidos**: las clases de prueba usan la misma base. Cuando existan categorías o
-  gastos, `userRepository.deleteAll()` de `AuthFlowIntegrationTest` chocará con las llaves
-  foráneas. Se añade una utilidad de limpieza en orden (gastos, ingresos, subcategorías,
-  categorías, usuarios) y la usan todas las pruebas de integración, antes y después.
+  el PostgreSQL 18 local, sin contenedores. El "mes actual" se prueba con `Clock.fixed`.
+- **Base de pruebas** (actualizado el 2026-12-03): no hay una base aparte; se usa
+  `mi_bolsillo` en el esquema `pruebas`
+  (`TEST_DB_NAME=mi_bolsillo?currentSchema=pruebas`). Las tablas de desarrollo (`public`) no
+  se tocan; se comprobó ejecutando la suite existente (75 de 75).
+- **Datos compartidos**: las clases de prueba usan el mismo esquema. Cuando existan categorías
+  o gastos, `userRepository.deleteAll()` de `AuthFlowIntegrationTest` chocará con las llaves
+  foráneas. Se añade una utilidad de limpieza (`TRUNCATE TABLE users RESTART IDENTITY
+  CASCADE`, protegida contra el esquema de desarrollo; tarea T026) que usan todas las pruebas
+  de integración, antes y después.
