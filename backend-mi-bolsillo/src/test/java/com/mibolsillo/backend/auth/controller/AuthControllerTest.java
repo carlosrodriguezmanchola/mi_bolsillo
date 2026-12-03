@@ -4,6 +4,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -237,6 +239,29 @@ class AuthControllerTest {
 				.andExpect(status().isUnauthorized())
 				.andExpect(content().contentTypeCompatibleWith("application/problem+json"))
 				.andExpect(jsonPath("$.detail").value("La sesión no es válida o venció. Inicia sesión de nuevo."));
+	}
+
+	// ---------- errores generales de la API ----------
+
+	@Test
+	void unknownRoute_returnsNotFoundInSpanish() throws Exception {
+		mockMvc.perform(get("/api/v1/auth/ruta-inexistente").with(jwt()))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.detail").value("La ruta solicitada no existe."));
+	}
+
+	@Test
+	void unsupportedMethod_returnsMethodNotAllowedInSpanish() throws Exception {
+		mockMvc.perform(get("/api/v1/auth/register").with(jwt()))
+				.andExpect(status().isMethodNotAllowed())
+				.andExpect(jsonPath("$.detail").value("Método no permitido."));
+	}
+
+	@Test
+	void unsupportedContentType_returnsUnsupportedMediaTypeInSpanish() throws Exception {
+		mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.TEXT_PLAIN).content("hola"))
+				.andExpect(status().isUnsupportedMediaType())
+				.andExpect(jsonPath("$.detail").value("Tipo de contenido no soportado."));
 	}
 
 	private void assertRejected(String path, String json, String field, String message) throws Exception {
