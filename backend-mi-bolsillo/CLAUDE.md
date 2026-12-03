@@ -8,6 +8,14 @@ Este archivo concreta cómo aplicarlas en el backend.
 
 @../.specify/memory/constitution.md
 
+## Skill obligatoria al modificar código Java
+
+Antes de crear o modificar cualquier archivo `.java` del backend (también las pruebas), invocar
+la skill `java-springboot` (`/java-springboot`) y leer las referencias que apliquen al cambio.
+La skill se instala desde `skills-lock.json`; si no está disponible, avisar antes de tocar el
+código. Si algo de la skill contradice la constitución o este archivo, prevalecen estos (por
+ejemplo: aquí no se usan Flyway, Liquibase ni Testcontainers).
+
 ## Stack
 
 - Java 25, Spring Boot 4.2, Maven (usar siempre el wrapper `mvnw`, no un Maven global).
