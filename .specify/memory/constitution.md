@@ -44,9 +44,20 @@ usar un repositorio directamente ni exponer una entidad. Un módulo usa otro sol
 su `service`. Lo transversal (seguridad, manejo global de errores, configuración) vive en
 `com.mibolsillo.backend.common` o `com.mibolsillo.backend.config`.
 
+La lógica reutilizable entre módulos (paginación, filtro por mes y utilidades genéricas de
+endpoints) MUST vivir en `com.mibolsillo.backend.shared` y no duplicarse en cada módulo.
+`shared` no es un módulo de negocio: cualquier módulo puede usarlo, y `shared` MUST NOT
+depender de ningún módulo de negocio ni definir entidades. Se subdivide solo en las capas que
+necesite y respeta sus reglas; en particular, todo código de consulta compartido vive en
+`shared/persistence/`.
+
 Las entidades de `model/` generan el esquema de la base de datos. Todo valor monetario MUST
 usar `BigDecimal` con escala 2 (`precision = 12, scale = 2`); `float` y `double` están
-prohibidos para dinero.
+prohibidos para dinero. El logo de categorías y subcategorías MUST guardarse en la columna
+`icon` como `VARCHAR(255)`. Ingresos y gastos MUST guardar fecha y hora en la columna
+`transaction_date` como `TIMESTAMP(0)`, sin milisegundos; el backend MUST truncar (no
+redondear) las fracciones de segundo antes de guardar, para que un movimiento no cambie de
+día ni de mes.
 
 ### IV. Seguridad y aislamiento de datos por usuario (NON-NEGOTIABLE)
 Cada income, expense, category y subcategory pertenece a un user. Toda consulta y operación de
@@ -85,8 +96,8 @@ Equivalencia del MER (en español) con el modelo en código y base de datos:
 | usuario | `User` | `users` | nombre → `name`, clave → `password_hash` |
 | categoria | `Category` | `categories` | tipo → `type` (`INCOME`/`EXPENSE`), limite_presupuesto → `budget_limit`, icono → `icon` |
 | subcategoria | `Subcategory` | `subcategories` | icono → `icon` |
-| ingreso | `Income` | `incomes` | descripcion → `description`, valor → `amount`, fecha → `date`, metodo_recepcion → `receipt_method` |
-| gasto | `Expense` | `expenses` | descripcion → `description`, valor → `amount`, fecha → `date`, metodo_pago → `payment_method` |
+| ingreso | `Income` | `incomes` | descripcion → `description`, valor → `amount`, fecha → `transaction_date`, metodo_recepcion → `receipt_method` |
+| gasto | `Expense` | `expenses` | descripcion → `description`, valor → `amount`, fecha → `transaction_date`, metodo_pago → `payment_method` |
 
 ### VII. Simplicidad
 Se construye lo que la spec pide y nada más (YAGNI). Añadir una dependencia o capa de
@@ -113,7 +124,9 @@ puede contradecir esta constitución.
 
 ## Flujo de Trabajo y Calidad
 
-- Una rama por funcionalidad, creada por Spec Kit o con el prefijo `feat/`, `fix/` o `chore/`.
+- Toda modificación MUST hacerse en una rama nueva creada a partir de `dev` e integrarse en
+  `dev`. La rama la crea Spec Kit o lleva el prefijo `feat/`, `fix/` o `chore/`; cada
+  funcionalidad tiene su propia rama.
 - Todos los commits MUST seguir Conventional Commits y escribirse en español:
   `<tipo>(<alcance opcional>): <descripción en español>`. Los tipos son las palabras clave
   estándar (`feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `build`, `ci`,
@@ -140,4 +153,4 @@ aclaraciones de redacción. Todo plan (`/speckit-plan`) MUST pasar la verificaci
 constitución, y cualquier desviación se justifica por escrito en la sección de complejidad
 del plan. Las revisiones de código verifican el cumplimiento de estos principios.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
