@@ -34,7 +34,7 @@
 - Aclaraciones resueltas el 2026-12-02: el presupuesto por categoría entra en el alcance
   (FR-026 a FR-030); el logo es obligatorio en categorías y opcional en subcategorías
   (FR-003); hay una única zona horaria configurable para la aplicación (FR-015).
-- La zona horaria concreta se define en `/speckit-plan`.
+- La zona horaria por defecto es `America/Bogota` (aclarada con `/speckit-clarify`).
 - La referencia a `contracts/openapi.yaml` en Assumptions la exige la constitución
   (principio II); no es un detalle de implementación de los requisitos.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

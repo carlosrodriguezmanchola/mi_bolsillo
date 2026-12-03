@@ -13,6 +13,12 @@
 (`docs/casos_de_uso/CU-02_registrar_gasto.puml`) y CU-03 "Registrar categoría"
 (`docs/casos_de_uso/CU-03_registrar_categoria.puml`).
 
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: ¿Qué zona horaria debe usar por defecto la aplicación para interpretar la fecha y hora de los movimientos y definir el mes actual? → A: `America/Bogota`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Organizar categorías (Priority: P1)
@@ -268,8 +274,8 @@ debajo y por encima de él y se comprueban el consumo, el porcentaje y la alerta
 - **FR-014**: El sistema MUST guardar la fecha y hora con precisión de segundos; las
   fracciones de segundo se descartan, no se redondean.
 - **FR-015**: El sistema MUST usar una única zona horaria, configurable, para toda la
-  aplicación. La fecha y hora que registra el usuario y los límites de cada mes, incluido el
-  mes actual, se interpretan en esa zona.
+  aplicación; por defecto es `America/Bogota`. La fecha y hora que registra el usuario y los
+  límites de cada mes, incluido el mes actual, se interpretan en esa zona.
 - **FR-016**: El usuario MUST poder consultar un ingreso o un gasto propio con todos sus
   datos, incluida la identificación y el nombre de su categoría y subcategoría.
 - **FR-017**: El usuario MUST poder modificar la categoría, la subcategoría (incluso
@@ -368,7 +374,7 @@ debajo y por encima de él y se comprueban el consumo, el porcentaje y la alerta
 - El presupuesto es por mes calendario. No se guarda historial de límites: el límite vigente
   se aplica al consultar cualquier mes.
 - La fecha y hora se registra tal como la indica el usuario, sin indicar zona. Cambiar la
-  zona configurada no convierte lo ya guardado. La zona concreta se define al planificar.
+  zona configurada no convierte lo ya guardado.
 - El método de pago o de recepción es texto libre; no hay un catálogo de métodos.
 - El valor está en una sola moneda; no se manejan divisas ni conversiones.
 - Se permiten fechas pasadas y futuras. La fecha y hora la indica siempre el usuario.
