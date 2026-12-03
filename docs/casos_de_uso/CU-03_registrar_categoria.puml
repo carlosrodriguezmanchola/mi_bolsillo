@@ -10,12 +10,14 @@ rectangle "Mi Bolsillo" {
   usecase "Validar datos de la categoría" as VAL
   usecase "Verificar nombre no duplicado" as DUP
   usecase "Mostrar mensaje de error" as ERR
+  usecase "Crear subcategoría" as SUB
 }
 
 usuario --> CU03
 CU03 ..> VAL : <<include>>
 VAL ..> DUP : <<include>>
 ERR ..> VAL : <<extend>>
+SUB ..> CU03 : <<extend>>
 
 note right of CU03
   **Actor:** Usuario
@@ -37,6 +39,12 @@ note right of CU03
       el ícono: el sistema muestra un mensaje de error.
   5b. Ya existe una categoría con ese nombre y tipo:
       el sistema avisa y no la duplica.
+
+  **Flujo opcional (subcategorías):**
+  6a. Dentro de una categoría propia, el usuario crea una
+      subcategoría con nombre (obligatorio) y logo
+      (opcional). El sistema no permite nombres repetidos
+      en la misma categoría.
 
   **Postcondición:** la categoría queda disponible para
   clasificar ingresos o gastos según su tipo.
