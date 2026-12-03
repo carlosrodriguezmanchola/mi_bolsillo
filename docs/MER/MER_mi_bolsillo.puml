@@ -21,7 +21,7 @@ entity "categoria" as categoria {
   * id_usuario : INT <<FK>>
   * nombre : VARCHAR(80)
   * tipo : ENUM('ingreso','gasto')
-  icono : VARCHAR(255)
+  * icono : VARCHAR(255)
   limite_presupuesto : DECIMAL(12,2)
 }
 

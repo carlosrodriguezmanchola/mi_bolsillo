@@ -20,7 +20,8 @@ ERR ..> VAL : <<extend>>
 note right of CU03
   **Actor:** Usuario
   **Precondición:** el usuario está en el apartado "Categorías".
-  **Datos:** nombre, tipo (ingreso o gasto), ícono opcional.
+  **Datos:** nombre, tipo (ingreso o gasto), ícono y,
+  solo en las de gasto, límite de presupuesto opcional.
 
   **Flujo principal:**
   1. El usuario abre el formulario de nueva categoría.
@@ -32,8 +33,8 @@ note right of CU03
   6. El sistema guarda la categoría y la muestra en la lista.
 
   **Flujos alternos:**
-  5a. El nombre está vacío o no se eligió el tipo:
-      el sistema muestra un mensaje de error.
+  5a. El nombre está vacío, no se eligió el tipo o falta
+      el ícono: el sistema muestra un mensaje de error.
   5b. Ya existe una categoría con ese nombre y tipo:
       el sistema avisa y no la duplica.
 
