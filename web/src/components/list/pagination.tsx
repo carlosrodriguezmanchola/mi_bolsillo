@@ -1,0 +1,73 @@
+import Link from "next/link";
+
+const linkClass =
+	"inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2 font-medium hover:bg-surface";
+const disabledClass =
+	"inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2 font-medium text-muted opacity-60";
+
+function href(basePath: string, month: string, page: number): string {
+	return page === 0 ? `${basePath}?month=${month}` : `${basePath}?month=${month}&page=${page}`;
+}
+
+/**
+ * Paginación del historial. `page` empieza en 0 (como la API). Los enlaces conservan el mes.
+ * Un mes sin movimientos (`totalElements = 0`) no pinta nada: lo explica la lista. Una página
+ * fuera de rango llega vacía de la API y se avisa aparte, con enlace a la primera.
+ */
+export function Pagination({
+	basePath,
+	month,
+	page,
+	totalPages,
+	totalElements,
+}: {
+	basePath: string;
+	month: string;
+	page: number;
+	totalPages: number;
+	totalElements: number;
+}) {
+	if (totalElements === 0) return null;
+
+	const total = `${totalElements} ${totalElements === 1 ? "registro" : "registros"}`;
+
+	if (page >= totalPages) {
+		return (
+			<div className="flex flex-col items-start gap-3">
+				<p>No hay registros en esta página.</p>
+				<Link href={href(basePath, month, 0)} className={linkClass}>
+					Ir a la primera página
+				</Link>
+			</div>
+		);
+	}
+
+	return (
+		<nav aria-label="Páginas del historial" className="flex flex-wrap items-center gap-3">
+			{page > 0 ? (
+				<Link href={href(basePath, month, page - 1)} className={linkClass}>
+					← Anterior
+				</Link>
+			) : totalPages > 1 ? (
+				<span aria-disabled="true" className={disabledClass}>
+					<span>Anterior</span>
+				</span>
+			) : null}
+			<p>
+				<span>
+					Página {page + 1} de {totalPages}
+				</span>
+				<span className="text-muted"> · {total}</span>
+			</p>
+			{page < totalPages - 1 ? (
+				<Link href={href(basePath, month, page + 1)} className={linkClass}>
+					Siguiente →
+				</Link>
+			) : totalPages > 1 ? (
+				<span aria-disabled="true" className={disabledClass}>
+					<span>Siguiente</span>
+				</span>
+			) : null}
+		</nav>
+	);
+}
