@@ -237,9 +237,9 @@ en tiempo de ejecución, tipado con esos tipos.
   `FontAwesome6` con los **mismos nombres kebab-case**, así que un identificador `utensils`
   guardado desde la web se podrá dibujar en móvil sin traducción. `react-icons` identifica los
   íconos como `FaUtensils` (nombre de componente de una biblioteca web), lo que obligaría a un
-  mapeo para móvil. **[verificar] S2**: comprobar que cada ícono del catálogo existe también en
-  `FontAwesome6` de `@expo/vector-icons` (algunos íconos cambiaron de nombre entre FA 6 y 7); se
-  deja fuera del catálogo el que no exista en ambos.
+  mapeo para móvil. **S2 (resuelta, 2026-12-11)**: los 58 ids del catálogo (`web/src/lib/icons/catalog.ts`) existen en
+  `FontAwesome6Free` (estilo `solid`) de `@expo/vector-icons`, leído desde una carpeta temporal fuera
+  del repositorio, y en `@fortawesome/free-solid-svg-icons` 7.3.1. No hubo que quitar ninguno.
 - **Licencia**: los íconos gratuitos son CC BY 4.0 (el código del paquete, MIT). Al incluir el
   trazo SVG en el catálogo se conserva el comentario de licencia en el archivo y se menciona en
   `web/README.md` (tarea de documentación).
