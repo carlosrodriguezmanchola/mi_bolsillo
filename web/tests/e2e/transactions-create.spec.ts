@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { crearCategoria, crearSesion, crearSubcategoria } from "./helpers";
+import { crearCategoria, crearSesion, crearSubcategoria, elegirCategoriaEnFormulario } from "./helpers";
 
 // Escenarios 1 a 10 de la historia 3 (spec.md): registrar ingresos y gastos.
 test.describe.configure({ mode: "serial" });
@@ -196,4 +196,19 @@ test("un movimiento a las 23:59 del último día del mes queda en ese mes aunque
 	await expect(visible(page, /30\/11\/2026 23:59/)).toBeVisible();
 	await expect(page.getByRole("link", { name: /noviembre de 2026/ })).toHaveAttribute("href", "/expenses?month=2026-11");
 	await contexto.close();
+});
+
+test("un doble clic en «Agregar» no registra el gasto dos veces", async ({ page }) => {
+	await crearSesion(page, "tx-doble");
+	await crearCategoria(page, { nombre: "Comida", tipo: "Gasto", logo: "Comida" });
+
+	await page.goto("/expenses/new");
+	await elegirCategoriaEnFormulario(page, "Comida");
+	await rellenar(page, { descripcion: "Gasto de doble clic", valor: "10", metodo: "Efectivo" });
+	await page.getByRole("button", { name: "Agregar gasto" }).dblclick();
+	await expect(visible(page, "Gasto registrado")).toBeVisible();
+
+	await page.goto("/expenses");
+	await expect(page.getByRole("listitem").filter({ hasText: "Gasto de doble clic" })).toHaveCount(1);
+	await expect(visible(page, /1 registro\b/)).toBeVisible();
 });
