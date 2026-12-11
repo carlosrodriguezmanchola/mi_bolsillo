@@ -12,9 +12,15 @@ export type FieldErrors = Record<string, string>;
 
 const encoder = new TextEncoder();
 
-export function checkText(value: string, label: string, max: number): string | null {
+/** `label` lleva el artículo ("El nombre"); `feminine` ajusta "obligatoria" ("La descripción"). */
+export function checkText(
+	value: string,
+	label: string,
+	max: number,
+	options: { feminine?: boolean } = {},
+): string | null {
 	const text = value.trim();
-	if (text === "") return `${label} es obligatorio.`;
+	if (text === "") return `${label} es ${options.feminine ? "obligatoria" : "obligatorio"}.`;
 	if (text.length > max) return `${label} no puede superar ${max} caracteres.`;
 	return null;
 }
