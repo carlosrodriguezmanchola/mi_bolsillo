@@ -20,14 +20,15 @@ describe("parseMonth", () => {
 });
 
 describe("parsePage", () => {
-	it("acepta enteros de 0 a 21474836", () => {
-		expect(parsePage("0")).toBe(0);
-		expect(parsePage("7")).toBe(7);
-		expect(parsePage("21474836")).toBe(21474836);
+	it("la URL cuenta las páginas desde 1 y devuelve el índice desde 0 de la API", () => {
+		expect(parsePage("1")).toBe(0);
+		expect(parsePage("2")).toBe(1);
+		expect(parsePage("8")).toBe(7);
+		expect(parsePage("21474837")).toBe(21474836);
 	});
 
-	it("usa 0 si es inválido o está fuera de rango", () => {
-		for (const v of ["-1", "21474837", "1.5", "abc", "", undefined, ["1", "2"]]) {
+	it("usa la primera página si es inválido, cero o está fuera de rango", () => {
+		for (const v of ["0", "-1", "21474838", "1.5", "abc", "", undefined, ["1", "2"]]) {
 			expect(parsePage(v as string | string[] | undefined)).toBe(0);
 		}
 	});

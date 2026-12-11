@@ -8,11 +8,14 @@ export function parseMonth(value: SearchParam): string | null {
 	return typeof value === "string" && MONTH.test(value) ? value : null;
 }
 
-/** Número de página de 0 a 21474836; `0` si es inválido. */
+/**
+ * La URL cuenta las páginas desde 1 (`?page=2` es la segunda, como la ve el usuario); la API las
+ * cuenta desde 0. Devuelve el índice de la API; un valor inválido o fuera de rango es la primera.
+ */
 export function parsePage(value: SearchParam): number {
 	if (typeof value !== "string" || !/^\d+$/.test(value)) return 0;
-	const page = Number(value);
-	return page <= MAX_PAGE ? page : 0;
+	const page = Number(value) - 1;
+	return page >= 0 && page <= MAX_PAGE ? page : 0;
 }
 
 export function parseType(value: SearchParam): "INCOME" | "EXPENSE" | null {

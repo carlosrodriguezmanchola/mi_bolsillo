@@ -60,24 +60,40 @@ describe("Pagination", () => {
 		montar({ page: 0 });
 		expect(screen.queryByRole("link", { name: /Anterior/ })).toBeNull();
 		expect(screen.getByText("Anterior").closest("[aria-disabled]")?.getAttribute("aria-disabled")).toBe("true");
-		expect(screen.getByRole("link", { name: /Siguiente/ }).getAttribute("href")).toBe("/expenses?month=2026-12&page=1");
+		expect(screen.getByRole("link", { name: /Siguiente/ }).getAttribute("href")).toBe("/expenses?month=2026-12&page=2");
 	});
 
-	it("en la última página deshabilita Siguiente; Anterior vuelve con el mes", () => {
+	it("en la última página deshabilita Siguiente; Anterior vuelve con el mes (páginas desde 1 en la URL)", () => {
 		montar({ page: 2 });
 		expect(screen.queryByRole("link", { name: /Siguiente/ })).toBeNull();
 		expect(screen.getByText("Siguiente").closest("[aria-disabled]")?.getAttribute("aria-disabled")).toBe("true");
-		expect(screen.getByRole("link", { name: /Anterior/ }).getAttribute("href")).toBe("/expenses?month=2026-12&page=1");
+		expect(screen.getByRole("link", { name: /Anterior/ }).getAttribute("href")).toBe("/expenses?month=2026-12&page=2");
 	});
 
-	it("volver a la primera página no deja page=0 en la dirección", () => {
+	it("volver a la primera página no deja page en la dirección", () => {
 		montar({ page: 1 });
 		expect(screen.getByRole("link", { name: /Anterior/ }).getAttribute("href")).toBe("/expenses?month=2026-12");
 	});
 
-	it("una sola página no muestra los controles pero sí el total", () => {
+	it("un formulario GET lleva a cualquier página escribiendo su número, sin JavaScript (SC-008)", () => {
+		const { container } = montar({ page: 1, totalPages: 15, totalElements: 300 });
+		const entrada = screen.getByLabelText("Ir a la página") as HTMLInputElement;
+		expect(entrada.type).toBe("number");
+		expect(entrada.name).toBe("page");
+		expect(entrada.min).toBe("1");
+		expect(entrada.max).toBe("15");
+		expect(entrada.value).toBe("2");
+		const form = entrada.closest("form")!;
+		expect(form.getAttribute("method")?.toLowerCase()).toBe("get");
+		expect(form.getAttribute("action")).toBe("/expenses");
+		expect((container.querySelector('input[name="month"]') as HTMLInputElement).value).toBe("2026-12");
+		expect(screen.getByRole("button", { name: "Ir" })).toBeTruthy();
+	});
+
+	it("una sola página no muestra los controles ni el formulario, pero sí el total", () => {
 		montar({ totalPages: 1, totalElements: 3 });
 		expect(screen.queryByRole("link", { name: /Siguiente|Anterior/ })).toBeNull();
+		expect(screen.queryByLabelText("Ir a la página")).toBeNull();
 		expect(screen.getByText(/3 registros/)).toBeTruthy();
 	});
 

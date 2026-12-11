@@ -53,13 +53,18 @@ test("historial: orden, contenido, cambio de mes, paginación, página fuera de 
 	await expect(visible(page, "Página 1 de 2")).toBeVisible();
 	await expect(visible(page, /22 registros/)).toBeVisible();
 	await page.getByRole("link", { name: /Siguiente/ }).click();
-	await expect(page).toHaveURL(/page=1/);
+	await expect(page).toHaveURL(/page=2/);
 	await expect(visible(page, "Página 2 de 2")).toBeVisible();
 	await expect(visible(page, "Gasto 02")).toBeVisible();
 	await expect(visible(page, "Gasto 01")).toBeVisible();
 	await expect(page.getByRole("link", { name: /Siguiente/ })).toHaveCount(0);
 	await page.getByRole("link", { name: /Anterior/ }).click();
 	await expect(visible(page, "Página 1 de 2")).toBeVisible();
+	// SC-008: escribir el número de página lleva directo a ella.
+	await page.getByLabel("Ir a la página").fill("2");
+	await page.getByRole("button", { name: "Ir" }).click();
+	await expect(page).toHaveURL(/page=2/);
+	await expect(visible(page, "Página 2 de 2")).toBeVisible();
 
 	// Página fuera de rango: aviso distinto del mes vacío, con enlace a la primera.
 	await page.goto("/expenses?page=999");
@@ -68,7 +73,7 @@ test("historial: orden, contenido, cambio de mes, paginación, página fuera de 
 	await expect(visible(page, "Página 1 de 2")).toBeVisible();
 
 	// 2. Cambio de mes con el selector: la URL lleva ?month= y se vuelve a la primera página.
-	await page.goto("/expenses?page=1");
+	await page.goto("/expenses?page=2");
 	await page.getByLabel("Mes", { exact: true }).selectOption(ANTERIOR);
 	await page.getByRole("button", { name: "Ver" }).click();
 	await expect(page).toHaveURL(new RegExp(`month=${ANTERIOR}`));
