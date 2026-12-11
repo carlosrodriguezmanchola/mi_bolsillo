@@ -3,8 +3,8 @@
 import type { components } from "@api-client/schema";
 import Link from "next/link";
 import { type ChangeEvent, useActionState, useId, useRef, useState } from "react";
-import { createExpenseAction } from "@/actions/expenses";
-import { createIncomeAction } from "@/actions/incomes";
+import { createExpenseAction, updateExpenseAction } from "@/actions/expenses";
+import { createIncomeAction, updateIncomeAction } from "@/actions/incomes";
 import { BudgetConsumption } from "@/components/budget/budget-consumption";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ type NamedOption = { id: number; name: string };
 const TEXT = {
 	income: {
 		title: "Registrar ingresos",
+		editTitle: "Modificar ingreso",
 		submit: "Agregar ingreso",
 		pending: "Agregando…",
 		saved: "Ingreso registrado",
@@ -33,6 +34,7 @@ const TEXT = {
 	},
 	expense: {
 		title: "Registrar gastos",
+		editTitle: "Modificar gasto",
 		submit: "Agregar gasto",
 		pending: "Agregando…",
 		saved: "Gasto registrado",
@@ -44,18 +46,47 @@ const TEXT = {
 const SUBCATEGORY_REMOVED = "La subcategoría se quitó porque pertenece a otra categoría.";
 const LOAD_FAILED = "No pudimos cargar las subcategorías. Puedes registrar sin subcategoría.";
 
-interface Props {
+type Props = {
 	kind: TransactionKind;
 	/** Solo `{ id, name }`: lo único que el formulario necesita. */
 	categories: NamedOption[];
-	/** `AAAA-MM-DDTHH:mm` en America/Bogota, calculado en el servidor. */
-	defaultDateTime: string;
-}
+} & (
+	| {
+			mode?: "create";
+			/** `AAAA-MM-DDTHH:mm` en America/Bogota, calculado en el servidor. */
+			defaultDateTime: string;
+	  }
+	| {
+			mode: "edit";
+			/** Identificador del movimiento que se modifica. */
+			transactionId: number;
+			/** Valores actuales del movimiento (la fecha conserva sus segundos). */
+			initial: TransactionValues;
+			/** Subcategorías de la categoría actual, para no pedirlas al abrir. */
+			initialSubcategories: NamedOption[];
+	  }
+);
 
 /** «Registrar otro» vuelve a montar el formulario para empezar con el estado limpio. */
 export function TransactionForm(props: Props) {
 	const [round, setRound] = useState(0);
 	return <TransactionFormBody key={round} {...props} onAnother={() => setRound((n) => n + 1)} />;
+}
+
+/** Acción de servidor según el tipo y el modo; en edición lleva ya enlazado el identificador. */
+function pickAction(props: Props) {
+	type Action = (
+		previous: FormState<TransactionValues, Saved>,
+		formData: FormData,
+	) => Promise<FormState<TransactionValues, Saved>>;
+	if (props.mode === "edit") {
+		const bound =
+			props.kind === "income"
+				? updateIncomeAction.bind(null, props.transactionId)
+				: updateExpenseAction.bind(null, props.transactionId);
+		return bound as Action;
+	}
+	return (props.kind === "income" ? createIncomeAction : createExpenseAction) as Action;
 }
 
 async function loadSubcategories(categoryId: number): Promise<NamedOption[]> {
@@ -73,25 +104,24 @@ async function loadSubcategories(categoryId: number): Promise<NamedOption[]> {
 	return (await response.json()) as NamedOption[];
 }
 
-function TransactionFormBody({
-	kind,
-	categories,
-	defaultDateTime,
-	onAnother,
-}: Props & { onAnother: () => void }) {
+function TransactionFormBody({ onAnother, ...props }: Props & { onAnother: () => void }) {
+	const { kind, categories } = props;
+	const editing = props.mode === "edit";
 	const text = TEXT[kind];
 	const uid = useId();
-	const action = kind === "income" ? createIncomeAction : createExpenseAction;
-	const initialValues: TransactionValues = {
-		categoryId: "",
-		subcategoryId: "",
-		description: "",
-		amount: "",
-		method: "",
-		transactionDate: defaultDateTime,
-	};
+	const initialValues: TransactionValues =
+		props.mode === "edit"
+			? props.initial
+			: {
+					categoryId: "",
+					subcategoryId: "",
+					description: "",
+					amount: "",
+					method: "",
+					transactionDate: props.defaultDateTime,
+				};
 	const [state, formAction, pending] = useActionState(
-		action as (previous: FormState<TransactionValues, Saved>, formData: FormData) => Promise<FormState<TransactionValues, Saved>>,
+		pickAction(props),
 		initialFormState<TransactionValues, Saved>(initialValues),
 	);
 	const [localErrors, setLocalErrors] = useState<FieldErrors>({});
@@ -101,12 +131,20 @@ function TransactionFormBody({
 	// Categoría y subcategoría son controladas: su valor depende una de otra.
 	const [categoryId, setCategoryId] = useState(state.values.categoryId);
 	const [subcategoryId, setSubcategoryId] = useState(state.values.subcategoryId);
-	const [subcategories, setSubcategories] = useState<NamedOption[]>([]);
+	const [subcategories, setSubcategories] = useState<NamedOption[]>(
+		props.mode === "edit" ? props.initialSubcategories : [],
+	);
 	const [loading, setLoading] = useState(false);
 	const [loadError, setLoadError] = useState<string | null>(null);
 	const [removedNotice, setRemovedNotice] = useState(false);
 	// Lo ya cargado por categoría, para no repetir la consulta al volver a una categoría vista.
-	const cache = useRef(new Map<number, NamedOption[]>());
+	// En edición ya se conocen las de la categoría actual.
+	const [cache] = useState(() => {
+		const known = new Map<number, NamedOption[]>();
+		const current = parseId(initialValues.categoryId);
+		if (props.mode === "edit" && current !== null) known.set(current, props.initialSubcategories);
+		return known;
+	});
 	const latest = useRef<number | null>(null);
 
 	// La carga ocurre en el manejador del evento, no en un efecto (rerender-move-effect-to-event).
@@ -124,7 +162,7 @@ function TransactionFormBody({
 			setLoading(false);
 			return;
 		}
-		const known = cache.current.get(id);
+		const known = cache.get(id);
 		if (known) {
 			setSubcategories(known);
 			setLoading(false);
@@ -134,7 +172,7 @@ function TransactionFormBody({
 		setLoading(true);
 		loadSubcategories(id)
 			.then((loaded) => {
-				cache.current.set(id, loaded);
+				cache.set(id, loaded);
 				if (latest.current === id) setSubcategories(loaded);
 			})
 			.catch((error: unknown) => {
@@ -148,8 +186,11 @@ function TransactionFormBody({
 	const hasLocalErrors = Object.keys(localErrors).length > 0;
 	const errorOf = (field: string) => (hasLocalErrors ? localErrors[field] : state.fieldErrors[field]);
 
-	if (state.status === "success" && state.result) {
-		const month = state.result.transactionDate.slice(0, 7);
+	const savedMonth = state.result ? state.result.transactionDate.slice(0, 7) : null;
+
+	// Al crear, la confirmación reemplaza al formulario; al modificar se muestra encima de él.
+	if (!editing && state.status === "success" && state.result && savedMonth) {
+		const month = savedMonth;
 		const { result } = state;
 		return (
 			<div className="flex w-full max-w-xl flex-col gap-5">
@@ -198,7 +239,26 @@ function TransactionFormBody({
 			}}
 			className="flex w-full max-w-xl flex-col gap-5"
 		>
-			<h1 className="text-2xl font-semibold">{text.title}</h1>
+			{editing ? (
+				<Link href={text.history} className="w-fit text-sm font-medium text-primary underline">
+					← Volver al historial
+				</Link>
+			) : null}
+			<h1 className="text-2xl font-semibold">{editing ? text.editTitle : text.title}</h1>
+
+			{editing && state.status === "success" && state.result && savedMonth ? (
+				<div className="flex flex-col gap-3">
+					<Alert variant="success" title="Cambios guardados">
+						<p>
+							El historial de {formatMonthLabel(savedMonth)} ya muestra el cambio.{" "}
+							<Link href={`${text.history}?month=${savedMonth}`} className="font-medium underline">
+								Ver el historial de {formatMonthLabel(savedMonth)}
+							</Link>
+						</p>
+					</Alert>
+					{state.budget ? <BudgetConsumption budget={state.budget} /> : null}
+				</div>
+			) : null}
 
 			{state.formError ? <Alert variant="error">{state.formError}</Alert> : null}
 
@@ -316,8 +376,8 @@ function TransactionFormBody({
 				)}
 			</Field>
 
-			<Button type="submit" pending={pending} pendingLabel={text.pending}>
-				{text.submit}
+			<Button type="submit" pending={pending} pendingLabel={editing ? "Guardando…" : text.pending}>
+				{editing ? "Guardar cambios" : text.submit}
 			</Button>
 		</form>
 	);

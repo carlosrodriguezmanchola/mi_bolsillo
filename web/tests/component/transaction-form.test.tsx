@@ -4,8 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const createIncomeAction = vi.fn();
 const createExpenseAction = vi.fn();
-vi.mock("@/actions/incomes", () => ({ createIncomeAction: (...a: unknown[]) => createIncomeAction(...a) }));
-vi.mock("@/actions/expenses", () => ({ createExpenseAction: (...a: unknown[]) => createExpenseAction(...a) }));
+const updateIncomeAction = vi.fn();
+const updateExpenseAction = vi.fn();
+vi.mock("@/actions/incomes", () => ({
+	createIncomeAction: (...a: unknown[]) => createIncomeAction(...a),
+	updateIncomeAction: (...a: unknown[]) => updateIncomeAction(...a),
+}));
+vi.mock("@/actions/expenses", () => ({
+	createExpenseAction: (...a: unknown[]) => createExpenseAction(...a),
+	updateExpenseAction: (...a: unknown[]) => updateExpenseAction(...a),
+}));
 
 import { TransactionForm } from "@/components/forms/transaction-form";
 
@@ -19,6 +27,8 @@ const fetchMock = vi.fn();
 beforeEach(() => {
 	createIncomeAction.mockReset();
 	createExpenseAction.mockReset();
+	updateIncomeAction.mockReset();
+	updateExpenseAction.mockReset();
 	fetchMock.mockReset();
 	fetchMock.mockImplementation(async (url: string) => {
 		const id = Number(/categories\/(\d+)\//.exec(url)?.[1]);
@@ -266,5 +276,93 @@ describe("TransactionForm: confirmación y presupuesto", () => {
 		expect(await screen.findByText("Ingreso registrado")).toBeTruthy();
 		expect(screen.queryByTestId("budget-consumption")).toBeNull();
 		expect(screen.getByRole("link", { name: /enero de 2027/ }).getAttribute("href")).toBe("/incomes?month=2027-01");
+	});
+});
+
+describe("TransactionForm: modo edición", () => {
+	const initial = {
+		categoryId: "4",
+		subcategoryId: "1",
+		description: "Almuerzo",
+		amount: "45000.5",
+		method: "Efectivo",
+		transactionDate: "2026-12-02T14:30:45",
+	};
+	const subcategorias = [{ id: 1, name: "Almuerzos" }, { id: 2, name: "Cenas" }];
+	const editar = () =>
+		render(
+			<TransactionForm
+				mode="edit"
+				kind="expense"
+				transactionId={77}
+				categories={categorias}
+				initial={initial}
+				initialSubcategories={subcategorias}
+			/>,
+		);
+
+	it("abre con todos los valores del movimiento, sin pedir nada al servidor", () => {
+		editar();
+		expect(screen.getByRole("heading", { name: "Modificar gasto" })).toBeTruthy();
+		expect((screen.getByLabelText(/^Categoría/) as HTMLSelectElement).value).toBe("4");
+		expect((screen.getByLabelText(/^Subcategoría/) as HTMLSelectElement).value).toBe("1");
+		expect((screen.getByLabelText(/Descripción/) as HTMLInputElement).value).toBe("Almuerzo");
+		expect((screen.getByLabelText(/^Valor/) as HTMLInputElement).value).toBe("45000.5");
+		expect((screen.getByLabelText(/Método de pago/) as HTMLInputElement).value).toBe("Efectivo");
+		// La fecha conserva sus segundos: guardar sin tocarla no la altera.
+		expect((screen.getByLabelText(/Fecha y hora/) as HTMLInputElement).value).toBe("2026-12-02T14:30:45");
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeTruthy();
+		expect(screen.queryByRole("button", { name: /Agregar gasto/ })).toBeNull();
+	});
+
+	it("quitar la subcategoría deja el campo vacío; cambiar de categoría la vacía y avisa", async () => {
+		editar();
+		fireEvent.change(screen.getByLabelText(/^Subcategoría/), { target: { value: "" } });
+		expect((screen.getByLabelText(/^Subcategoría/) as HTMLSelectElement).value).toBe("");
+
+		fireEvent.change(screen.getByLabelText(/^Subcategoría/), { target: { value: "2" } });
+		elegirCategoria("Transporte");
+		expect(await screen.findByText("La subcategoría se quitó porque pertenece a otra categoría.")).toBeTruthy();
+		await screen.findByRole("option", { name: "Bus" });
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it("al guardar confirma «Cambios guardados» con la alerta de la API, sin «Registrar otro», y deja el formulario", async () => {
+		updateExpenseAction.mockResolvedValue(
+			estadoExitoso({
+				values: initial,
+				budget: { categoryId: 4, month: "2026-12", spent: 150000, limit: 100000, usedPercentage: 150, exceeded: true, alert: "Superaste el presupuesto de esta categoría en este mes." },
+			}),
+		);
+		editar();
+		enviar("Guardar cambios");
+		expect(await screen.findByText("Cambios guardados")).toBeTruthy();
+		expect(screen.getByRole("alert").textContent).toContain("Superaste el presupuesto de esta categoría en este mes.");
+		expect(screen.queryByRole("button", { name: "Registrar otro" })).toBeNull();
+		expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeTruthy();
+		expect(updateExpenseAction).toHaveBeenCalledTimes(1);
+		// El identificador va enlazado a la acción, no en un campo del formulario.
+		expect(updateExpenseAction.mock.calls[0][0]).toBe(77);
+		expect(screen.getByRole("link", { name: /Ver el historial de diciembre de 2026/ }).getAttribute("href")).toBe("/expenses?month=2026-12");
+	});
+
+	it("un ingreso se modifica con la acción de ingresos", async () => {
+		updateIncomeAction.mockResolvedValue(estadoExitoso({ values: initial }));
+		render(
+			<TransactionForm
+				mode="edit"
+				kind="income"
+				transactionId={5}
+				categories={categorias}
+				initial={initial}
+				initialSubcategories={subcategorias}
+			/>,
+		);
+		expect(screen.getByRole("heading", { name: "Modificar ingreso" })).toBeTruthy();
+		enviar("Guardar cambios");
+		expect(await screen.findByText("Cambios guardados")).toBeTruthy();
+		expect(updateIncomeAction.mock.calls[0][0]).toBe(5);
+		expect(updateExpenseAction).not.toHaveBeenCalled();
 	});
 });

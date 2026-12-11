@@ -36,3 +36,32 @@ export async function createIncomeAction(
 	revalidatePath("/incomes");
 	return { ...initialFormState(values), status: "success", result: result.data };
 }
+
+/**
+ * `PUT` con el cuerpo completo: `subcategoryId` viaja siempre (número o `null`), porque omitirlo
+ * quitaría la subcategoría sin que el usuario lo haya pedido.
+ */
+export async function updateIncomeAction(
+	incomeId: number,
+	_previous: FormState<TransactionValues, IncomeResponse>,
+	formData: FormData,
+): Promise<FormState<TransactionValues, IncomeResponse>> {
+	await requireSession();
+	const values = readTransactionValues(formData);
+
+	const { errors, value } = validateTransaction("income", values);
+	if (!value) return { ...initialFormState(values), status: "error", fieldErrors: errors };
+
+	const result = await apiCall(
+		(client) =>
+			client.PUT("/api/v1/incomes/{incomeId}", { params: { path: { incomeId } }, body: value }),
+		{ auth: true },
+	);
+	if (!result.ok) {
+		return problemToFormState(withFormFieldNames(result.problem), values, TRANSACTION_FIELDS);
+	}
+
+	revalidatePath("/incomes");
+	revalidatePath(`/incomes/${incomeId}`);
+	return { ...initialFormState(values), status: "success", result: result.data };
+}

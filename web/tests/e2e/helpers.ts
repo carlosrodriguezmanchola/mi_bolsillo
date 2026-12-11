@@ -45,3 +45,68 @@ export async function crearSubcategoria(page: Page, categoria: string, nombre: s
 	await page.getByRole("button", { name: "Guardar" }).click();
 	await expect(page).toHaveURL(/created=1/);
 }
+
+/** Fecha y hora actuales de America/Bogota como `AAAA-MM-DDTHH:mm`. */
+export function ahoraBogota(): string {
+	const partes = Object.fromEntries(
+		new Intl.DateTimeFormat("en-US", {
+			timeZone: "America/Bogota",
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			hourCycle: "h23",
+		})
+			.formatToParts(new Date())
+			.map((p) => [p.type, p.value]),
+	);
+	return `${partes.year}-${partes.month}-${partes.day}T${partes.hour}:${partes.minute}`;
+}
+
+/** Mes `AAAA-MM` desplazado `delta` meses (negativo = hacia atrás). */
+export function desplazarMes(mes: string, delta: number): string {
+	const [anio, numero] = mes.split("-").map(Number);
+	const indice = anio * 12 + (numero - 1) + delta;
+	return `${Math.floor(indice / 12)}-${String((indice % 12) + 1).padStart(2, "0")}`;
+}
+
+/**
+ * Elige una categoría en un formulario de movimiento y espera a que React la haya tomado
+ * (la subcategoría se habilita). Un cambio hecho antes de hidratar se pierde, por eso se reintenta.
+ */
+export async function elegirCategoriaEnFormulario(page: Page, nombre: string) {
+	await expect(async () => {
+		await page.getByLabel(/^Categoría/).selectOption({ label: nombre });
+		await expect(page.getByLabel(/^Subcategoría/)).toBeEnabled({ timeout: 1000 });
+	}).toPass({ timeout: 15_000 });
+}
+
+export interface DatosMovimiento {
+	categoria: string;
+	subcategoria?: string;
+	descripcion: string;
+	valor: string;
+	metodo: string;
+	fecha: string;
+}
+
+/** Registra uno o varios movimientos seguidos con el formulario («Registrar otro» entre ellos). */
+export async function registrarMovimientos(page: Page, tipo: "gasto" | "ingreso", lista: DatosMovimiento[]) {
+	const plural = tipo === "gasto" ? "expenses" : "incomes";
+	const boton = tipo === "gasto" ? "Agregar gasto" : "Agregar ingreso";
+	const confirmacion = tipo === "gasto" ? "Gasto registrado" : "Ingreso registrado";
+	const metodo = tipo === "gasto" ? /Método de pago/ : /Método de recepción/;
+	await page.goto(`/${plural}/new`);
+	for (const [indice, datos] of lista.entries()) {
+		if (indice > 0) await page.getByRole("button", { name: "Registrar otro" }).click();
+		await elegirCategoriaEnFormulario(page, datos.categoria);
+		if (datos.subcategoria) await page.getByLabel(/^Subcategoría/).selectOption({ label: datos.subcategoria });
+		await page.getByLabel(/Descripción/).fill(datos.descripcion);
+		await page.getByLabel(/^Valor/).fill(datos.valor);
+		await page.getByLabel(/Fecha y hora/).fill(datos.fecha);
+		await page.getByLabel(metodo).fill(datos.metodo);
+		await page.getByRole("button", { name: boton }).click();
+		await expect(page.getByText(confirmacion).filter({ visible: true })).toBeVisible();
+	}
+}

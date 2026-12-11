@@ -7,6 +7,11 @@ import type { ApiProblem } from "./errors";
 
 type CategoryResponse = components["schemas"]["CategoryResponse"];
 type SubcategoryResponse = components["schemas"]["SubcategoryResponse"];
+type IncomeResponse = components["schemas"]["IncomeResponse"];
+type IncomePage = components["schemas"]["IncomePage"];
+type ExpenseResponse = components["schemas"]["ExpenseResponse"];
+type ExpensePage = components["schemas"]["ExpensePage"];
+type BudgetStatus = components["schemas"]["BudgetStatus"];
 
 export type ReadResult<T> = { ok: true; data: T } | { ok: false; problem: ApiProblem };
 
@@ -71,4 +76,62 @@ export const getSubcategory = cache(
 				{ auth: true },
 			),
 		),
+);
+
+export const getIncomes = cache(
+	async (month: string, page: number): Promise<ReadResult<IncomePage>> =>
+		settle(
+			await apiCall(
+				(client) => client.GET("/api/v1/incomes", { params: { query: { month, page } } }),
+				{ auth: true },
+			),
+		),
+);
+
+export const getExpenses = cache(
+	async (month: string, page: number): Promise<ReadResult<ExpensePage>> =>
+		settle(
+			await apiCall(
+				(client) => client.GET("/api/v1/expenses", { params: { query: { month, page } } }),
+				{ auth: true },
+			),
+		),
+);
+
+export const getIncome = cache(
+	async (incomeId: number): Promise<ReadResult<IncomeResponse>> =>
+		settle(
+			await apiCall(
+				(client) => client.GET("/api/v1/incomes/{incomeId}", { params: { path: { incomeId } } }),
+				{ auth: true },
+			),
+		),
+);
+
+export const getExpense = cache(
+	async (expenseId: number): Promise<ReadResult<ExpenseResponse>> =>
+		settle(
+			await apiCall(
+				(client) => client.GET("/api/v1/expenses/{expenseId}", { params: { path: { expenseId } } }),
+				{ auth: true },
+			),
+		),
+);
+
+/**
+ * Consumo de una categoría de gasto en un mes. A diferencia de las demás lecturas no convierte un
+ * `404` en `notFound()`: en el resumen, una categoría que falla es una fila con error y no tumba
+ * la pantalla.
+ */
+export const getCategoryBudget = cache(
+	async (categoryId: number, month: string): Promise<ReadResult<BudgetStatus>> => {
+		const result = await apiCall(
+			(client) =>
+				client.GET("/api/v1/categories/{categoryId}/budget", {
+					params: { path: { categoryId }, query: { month } },
+				}),
+			{ auth: true },
+		);
+		return result.ok ? { ok: true, data: result.data } : result;
+	},
 );
