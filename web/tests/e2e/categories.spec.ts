@@ -1,17 +1,8 @@
-import { type Page, expect, test } from "@playwright/test";
-import { crearSesion } from "./helpers";
+import { expect, test } from "@playwright/test";
+import { crearCategoria, crearSesion } from "./helpers";
 
 // Escenarios 1 a 10 de la historia 2 (spec.md): categorías y subcategorías.
 test.describe.configure({ mode: "serial" });
-
-async function crearCategoria(page: Page, datos: { nombre: string; tipo: "Ingreso" | "Gasto"; logo: string; limite?: string }) {
-	await page.goto("/categories/new");
-	await page.getByLabel(/Nombre/).filter({ visible: true }).fill(datos.nombre);
-	await page.getByRole("radio", { name: datos.tipo, exact: true }).check();
-	await page.getByRole("radio", { name: datos.logo, exact: true }).click();
-	if (datos.limite) await page.getByLabel(/Límite de presupuesto/).filter({ visible: true }).fill(datos.limite);
-	await page.getByRole("button", { name: "Guardar" }).click();
-}
 
 test("estado vacío, crear con logo y límite, filtro por tipo y nombre repetido", async ({ page }) => {
 	await crearSesion(page, "cat");
@@ -41,7 +32,7 @@ test("estado vacío, crear con logo y límite, filtro por tipo y nombre repetido
 	await expect(fila).toContainText("250.000,00");
 
 	// 6. Nombre repetido (sin distinguir mayúsculas ni espacios extremos): mensaje de la API.
-	await crearCategoria(page, { nombre: "  comida ", tipo: "Gasto", logo: "Pizza" });
+	await crearCategoria(page, { nombre: "  comida ", tipo: "Gasto", logo: "Pizza" }, false);
 	await expect(page.getByText(/ya existe/i).filter({ visible: true })).toBeVisible();
 	await expect(page).toHaveURL(/\/categories\/new/);
 
