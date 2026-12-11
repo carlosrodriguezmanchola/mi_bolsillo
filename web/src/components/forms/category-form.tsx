@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useId, useRef, useState } from "react";
 import { createCategoryAction, updateCategoryAction } from "@/actions/categories";
 import type { CategoryValues } from "@/actions/categories";
 import { Alert } from "@/components/ui/alert";
@@ -28,6 +28,7 @@ type Props =
 	  };
 
 export function CategoryForm(props: Props) {
+	const uid = useId();
 	const initialValues: CategoryValues =
 		props.mode === "edit"
 			? {
@@ -76,7 +77,7 @@ export function CategoryForm(props: Props) {
 			) : null}
 			{state.formError ? <Alert variant="error">{state.formError}</Alert> : null}
 
-			<Field id="name" label="Nombre" error={errorOf("name")} required>
+			<Field id={`${uid}-name`} label="Nombre" error={errorOf("name")} required>
 				{(control) => (
 					<input
 						{...control}
@@ -128,7 +129,7 @@ export function CategoryForm(props: Props) {
 
 			{type === "EXPENSE" ? (
 				<Field
-					id="budgetLimit"
+					id={`${uid}-budgetLimit`}
 					label="Límite de presupuesto"
 					hint="Opcional. Déjalo vacío si no quieres un límite."
 					error={errorOf("budgetLimit")}

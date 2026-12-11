@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useId, useRef, useState } from "react";
 import { registerAction } from "@/actions/auth";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import type { FieldErrors } from "@/lib/validation/core";
 import { useFocusFirstInvalid } from "./use-focus-first-invalid";
 
 export function RegisterForm() {
+	const uid = useId();
 	const [state, formAction, pending] = useActionState(
 		registerAction,
 		initialFormState({ name: "", email: "" }),
@@ -44,7 +45,7 @@ export function RegisterForm() {
 
 			{state.formError ? <Alert variant="error">{state.formError}</Alert> : null}
 
-			<Field id="name" label="Nombre" error={errorOf("name")} required>
+			<Field id={`${uid}-name`} label="Nombre" error={errorOf("name")} required>
 				{(control) => (
 					<input
 						{...control}
@@ -56,7 +57,7 @@ export function RegisterForm() {
 					/>
 				)}
 			</Field>
-			<Field id="email" label="Email" error={errorOf("email")} required>
+			<Field id={`${uid}-email`} label="Email" error={errorOf("email")} required>
 				{(control) => (
 					<input
 						{...control}
@@ -69,7 +70,7 @@ export function RegisterForm() {
 				)}
 			</Field>
 			<Field
-				id="password"
+				id={`${uid}-password`}
 				label="Clave"
 				hint="Usa entre 8 y 72 caracteres."
 				error={errorOf("password")}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useId, useRef, useState } from "react";
 import { loginAction } from "@/actions/auth";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ export function LoginForm({
 	registered: boolean;
 	expired: boolean;
 }) {
+	const uid = useId();
 	const [state, formAction, pending] = useActionState(
 		loginAction.bind(null, next),
 		initialFormState({ email: "" }),
@@ -61,7 +62,7 @@ export function LoginForm({
 			) : null}
 			{state.formError ? <Alert variant="error">{state.formError}</Alert> : null}
 
-			<Field id="email" label="Email" error={errorOf("email")} required>
+			<Field id={`${uid}-email`} label="Email" error={errorOf("email")} required>
 				{(control) => (
 					<input
 						{...control}
@@ -73,7 +74,7 @@ export function LoginForm({
 					/>
 				)}
 			</Field>
-			<Field id="password" label="Clave" error={errorOf("password")} required>
+			<Field id={`${uid}-password`} label="Clave" error={errorOf("password")} required>
 				{(control) => (
 					<input
 						{...control}

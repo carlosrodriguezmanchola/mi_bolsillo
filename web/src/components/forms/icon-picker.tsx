@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useId, useRef, useState } from "react";
 import { IconGlyph } from "@/components/ui/icon-glyph";
 import { controlClass } from "@/components/ui/field";
 import { type IconEntry, iconCatalog } from "@/lib/icons/catalog";
@@ -32,6 +32,7 @@ export function IconPicker({
 	optional?: boolean;
 	error?: string | null;
 }) {
+	const uid = useId();
 	const [value, setValue] = useState(defaultValue);
 	const [query, setQuery] = useState("");
 	const buttons = useRef(new Map<string, HTMLButtonElement>());
@@ -45,7 +46,7 @@ export function IconPicker({
 		? value
 		: (options[0]?.id ?? "");
 
-	const errorId = error ? `${name}-error` : undefined;
+	const errorId = error ? `${uid}-error` : undefined;
 
 	function select(option: Option) {
 		setValue(option.id);

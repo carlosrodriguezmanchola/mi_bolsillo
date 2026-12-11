@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useId, useRef, useState } from "react";
 import type { SubcategoryValues } from "@/actions/subcategories";
 import { createSubcategoryAction, updateSubcategoryAction } from "@/actions/subcategories";
 import { Alert } from "@/components/ui/alert";
@@ -26,6 +26,7 @@ type Props =
 	  };
 
 export function SubcategoryForm(props: Props) {
+	const uid = useId();
 	const initialValues: SubcategoryValues =
 		props.mode === "edit"
 			? { name: props.initial.name, icon: props.initial.icon ?? "" }
@@ -66,7 +67,7 @@ export function SubcategoryForm(props: Props) {
 			) : null}
 			{state.formError ? <Alert variant="error">{state.formError}</Alert> : null}
 
-			<Field id="name" label="Nombre" error={errorOf("name")} required>
+			<Field id={`${uid}-name`} label="Nombre" error={errorOf("name")} required>
 				{(control) => (
 					<input
 						{...control}

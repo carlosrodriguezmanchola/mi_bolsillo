@@ -9,15 +9,15 @@ const clave = "ClaveSegura123";
 
 async function registrar(page: Page, correo: string) {
 	await page.goto("/register");
-	await page.getByLabel(/Nombre/).fill("Persona de prueba");
-	await page.getByLabel(/Email/).fill(correo);
-	await page.getByLabel(/Clave/).fill(clave);
+	await page.getByLabel(/Nombre/).filter({ visible: true }).fill("Persona de prueba");
+	await page.getByLabel(/Email/).filter({ visible: true }).fill(correo);
+	await page.getByLabel(/Clave/).filter({ visible: true }).fill(clave);
 	await page.getByRole("button", { name: "Crear cuenta" }).click();
 }
 
 async function iniciarSesion(page: Page, correo: string, password = clave) {
-	await page.getByLabel(/Email/).fill(correo);
-	await page.getByLabel(/Clave/).fill(password);
+	await page.getByLabel(/Email/).filter({ visible: true }).fill(correo);
+	await page.getByLabel(/Clave/).filter({ visible: true }).fill(password);
 	await page.getByRole("button", { name: "Ingresar" }).click();
 }
 
@@ -28,17 +28,17 @@ test.describe.configure({ mode: "serial" });
 test("registro, email repetido y login incorrecto", async ({ page }) => {
 	await registrar(page, email);
 	await expect(page).toHaveURL(/\/login\?registered=1/);
-	await expect(page.getByText(/cuenta fue creada/i)).toBeVisible();
+	await expect(page.getByText(/cuenta fue creada/i).filter({ visible: true })).toBeVisible();
 
 	// Email repetido: el mensaje es el de la API.
 	await registrar(page, email);
-	await expect(page.getByText("El email ya está registrado.")).toBeVisible();
+	await expect(page.getByText("El email ya está registrado.").filter({ visible: true })).toBeVisible();
 	await expect(page).toHaveURL(/\/register/);
 
 	// Credenciales incorrectas: mensaje de la API y sin sesión.
 	await page.goto("/login");
 	await iniciarSesion(page, email, "ClaveEquivocada1");
-	await expect(page.getByText("Email o clave incorrectos.")).toBeVisible();
+	await expect(page.getByText("Email o clave incorrectos.").filter({ visible: true })).toBeVisible();
 	await expect(page).toHaveURL(/\/login/);
 });
 
@@ -102,7 +102,7 @@ test("una renovación que ya no es posible lleva a iniciar sesión con aviso", a
 	]);
 	await page.goto("/budget");
 	await expect(page).toHaveURL(/\/login\?reason=expired&next=%2Fbudget/);
-	await expect(page.getByText(/vuelve a iniciar sesión/i)).toBeVisible();
+	await expect(page.getByText(/vuelve a iniciar sesión/i).filter({ visible: true })).toBeVisible();
 });
 
 test("cerrar sesión borra ambas cookies y cierra las pantallas privadas; otra cuenta no ve datos de la anterior", async ({ page, context }) => {
