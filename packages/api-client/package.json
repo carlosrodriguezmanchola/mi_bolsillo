@@ -1,0 +1,14 @@
+{
+  "name": "@mi-bolsillo/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tipos de la API de Mi Bolsillo generados desde contracts/openapi.yaml. No se editan a mano.",
+  "types": "src/schema.d.ts",
+  "scripts": {
+    "generate": "openapi-typescript ../../contracts/openapi.yaml -o src/schema.d.ts",
+    "check": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0"
+  }
+}
