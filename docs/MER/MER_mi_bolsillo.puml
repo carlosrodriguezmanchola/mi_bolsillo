@@ -20,8 +20,9 @@ entity "categoria" as categoria {
   --
   * id_usuario : INT <<FK>>
   * nombre : VARCHAR(80)
+  * nombre_clave : VARCHAR(160)
   * tipo : ENUM('ingreso','gasto')
-  icono : VARCHAR(255)
+  * icono : VARCHAR(255)
   limite_presupuesto : DECIMAL(12,2)
 }
 
@@ -30,8 +31,16 @@ entity "subcategoria" as subcategoria {
   --
   * id_categoria : INT <<FK>>
   * nombre : VARCHAR(80)
+  * nombre_clave : VARCHAR(160)
   icono : VARCHAR(255)
 }
+
+note top of categoria
+  **nombre_clave** (columna técnica): el nombre en minúsculas.
+  Su restricción única evita nombres repetidos sin distinguir
+  mayúsculas: por usuario y tipo en categoria, y por categoría
+  en subcategoria.
+end note
 
 entity "ingreso" as ingreso {
   * id_ingreso : INT <<PK>>

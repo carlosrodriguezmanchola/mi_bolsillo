@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mibolsillo.backend.common.exception.EmailAlreadyRegisteredException;
+import com.mibolsillo.backend.common.exception.InvalidTokenException;
 import com.mibolsillo.backend.user.model.User;
 import com.mibolsillo.backend.user.persistence.UserRepository;
 
@@ -56,6 +57,17 @@ public class UserService {
 	@Transactional(readOnly = true)
 	public Optional<User> findById(Long id) {
 		return userRepository.findById(id);
+	}
+
+	/**
+	 * Cuenta del usuario autenticado, para asociarle los datos que crea. Un token válido cuyo
+	 * usuario ya no existe no autoriza nada.
+	 *
+	 * @throws InvalidTokenException si la cuenta no existe
+	 */
+	@Transactional(readOnly = true)
+	public User getAuthenticatedUser(Long userId) {
+		return userRepository.findById(userId).orElseThrow(InvalidTokenException::new);
 	}
 
 	private static String normalizeEmail(String email) {

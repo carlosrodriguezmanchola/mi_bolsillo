@@ -18,6 +18,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.mibolsillo.backend.common.exception.EmailAlreadyRegisteredException;
+import com.mibolsillo.backend.common.exception.InvalidTokenException;
 import com.mibolsillo.backend.user.model.User;
 import com.mibolsillo.backend.user.persistence.UserRepository;
 
@@ -83,6 +84,22 @@ class UserServiceTest {
 		when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
 		assertThat(userService().findById(99L)).isEmpty();
+	}
+
+	@Test
+	void getAuthenticatedUser_returnsUser_whenAccountExists() {
+		User user = new User("Ana", "ana@correo.com", "$2a$hash");
+		when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+		assertThat(userService().getAuthenticatedUser(1L)).isSameAs(user);
+	}
+
+	@Test
+	void getAuthenticatedUser_throwsInvalidToken_whenAccountDoesNotExist() {
+		when(userRepository.findById(99L)).thenReturn(Optional.empty());
+
+		assertThatThrownBy(() -> userService().getAuthenticatedUser(99L))
+				.isInstanceOf(InvalidTokenException.class);
 	}
 
 }

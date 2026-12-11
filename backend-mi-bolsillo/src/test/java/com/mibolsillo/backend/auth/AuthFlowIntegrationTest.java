@@ -15,11 +15,13 @@ import java.time.ZoneOffset;
 
 import javax.crypto.SecretKey;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,13 +34,14 @@ import com.mibolsillo.backend.auth.service.TokenService;
 import com.mibolsillo.backend.config.JwtConfig;
 import com.mibolsillo.backend.config.JwtProperties;
 import com.mibolsillo.backend.config.RefreshTokenDecoder;
+import com.mibolsillo.backend.support.persistence.DatabaseCleaner;
 import com.mibolsillo.backend.user.model.User;
 import com.mibolsillo.backend.user.persistence.UserRepository;
 
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 
 /**
- * Recorrido de punta a punta contra el PostgreSQL local (base mi_bolsillo_test): registro, inicio
+ * Recorrido de punta a punta contra el PostgreSQL local (perfil test): registro, inicio
  * de sesión, renovación y acceso a recursos protegidos.
  */
 @SpringBootTest
@@ -53,6 +56,9 @@ class AuthFlowIntegrationTest {
 
 	@Autowired
 	private UserRepository userRepository;
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
 
 	@Autowired
 	private JwtProperties properties;
@@ -71,7 +77,12 @@ class AuthFlowIntegrationTest {
 	@BeforeEach
 	void setUp() {
 		mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(SecurityMockMvcConfigurers.springSecurity()).build();
-		userRepository.deleteAll();
+		DatabaseCleaner.clean(jdbcTemplate);
+	}
+
+	@AfterEach
+	void tearDown() {
+		DatabaseCleaner.clean(jdbcTemplate);
 	}
 
 	// ---------- utilidades ----------
@@ -262,7 +273,7 @@ class AuthFlowIntegrationTest {
 	void refresh_returnsUnauthorized_whenUserNoLongerExists() throws Exception {
 		Long userId = registerAna();
 		String refreshToken = tokenService.issueRefreshToken(userId);
-		userRepository.deleteAll();
+		DatabaseCleaner.clean(jdbcTemplate);
 
 		MvcResult result = postJson("/api/v1/auth/refresh", "{\"refreshToken\":\"" + refreshToken + "\"}");
 

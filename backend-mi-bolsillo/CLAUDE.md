@@ -8,6 +8,14 @@ Este archivo concreta cómo aplicarlas en el backend.
 
 @../.specify/memory/constitution.md
 
+## Skill obligatoria al modificar código Java
+
+Antes de crear o modificar cualquier archivo `.java` del backend (también las pruebas), invocar
+la skill `java-springboot` (`/java-springboot`) y leer las referencias que apliquen al cambio.
+La skill se instala desde `skills-lock.json`; si no está disponible, avisar antes de tocar el
+código. Si algo de la skill contradice la constitución o este archivo, prevalecen estos (por
+ejemplo: aquí no se usan Flyway, Liquibase ni Testcontainers).
+
 ## Stack
 
 - Java 25, Spring Boot 4.2, Maven (usar siempre el wrapper `mvnw`, no un Maven global).
@@ -45,16 +53,24 @@ del sistema). El archivo real no se versiona; la plantilla es `.env.example`.
 | `DB_HOST`, `DB_PORT` | no (`localhost`, `5432`) | Servidor de PostgreSQL |
 | `SERVER_PORT` | sí | Puerto de la API |
 | `JWT_SECRET` | sí, mínimo 32 caracteres | Clave HS256 para firmar los tokens |
-| `TEST_DB_NAME` | no (`mi_bolsillo_test`) | Base de datos de las pruebas |
+| `TEST_DB_NAME` | no (`mi_bolsillo_test`) | Base (o base y esquema) de las pruebas; ver "Base de datos local" |
+| `APP_TIME_ZONE` | no (`America/Bogota`) | Zona horaria con la que se decide el mes actual |
 
 Si falta una variable obligatoria el backend no arranca y el error nombra la variable.
 
 ### Base de datos local
 
-Todo corre en local, sin contenedores, contra PostgreSQL 18. Hay que crear a mano dos bases
-vacías: la de desarrollo (`DB_NAME`) y la de pruebas (`mi_bolsillo_test`). El esquema lo crean
-las entidades (`ddl-auto=update`). Las pruebas con base de datos usan el perfil `test`, que
-aplica `create-drop` sobre la base de pruebas: **`TEST_DB_NAME` nunca debe ser igual a `DB_NAME`**.
+Todo corre en local, sin contenedores, contra PostgreSQL 18. La base de desarrollo (`DB_NAME`)
+se crea a mano, vacía, y sus tablas las crean las entidades (`ddl-auto=update`). Las pruebas con
+base de datos usan el perfil `test`, que aplica `create-drop`, así que necesitan un sitio propio,
+creado también a mano, en una de estas dos formas:
+
+- una base aparte: `mi_bolsillo_test` (el valor por defecto de `TEST_DB_NAME`), o
+- un esquema aparte dentro de la base de desarrollo:
+  `TEST_DB_NAME=mi_bolsillo?currentSchema=pruebas`, con `CREATE SCHEMA pruebas;` ejecutado antes.
+
+**Las pruebas nunca deben apuntar al esquema de desarrollo**: `create-drop` borra sus tablas.
+Con `TEST_DB_NAME` igual a `DB_NAME` solo es seguro si lleva `?currentSchema=pruebas`.
 
 ## Estructura de paquetes
 
@@ -67,6 +83,10 @@ com.mibolsillo.backend
 ├── common/                      manejador global de errores
 │   ├── exception/               excepciones de dominio
 │   └── validation/              restricciones de Bean Validation propias
+├── shared/                      lógica reutilizable entre módulos, sin entidades
+│   ├── controller/              utilidades de los endpoints (usuario autenticado)
+│   ├── dto/                     paginación y piezas comunes de las respuestas
+│   └── service/                 filtro por mes, orden de los historiales y PATCH
 ├── user/
 ├── auth/
 ├── category/
@@ -155,9 +175,11 @@ Un módulo usa a otro solo a través de su `service`, nunca de su repositorio.
 - `service`: pruebas unitarias con JUnit 5 y Mockito.
 - `controller`: `@WebMvcTest` con el `service` simulado.
 - `persistence`: `@DataJpaTest` con `@AutoConfigureTestDatabase(replace = NONE)` y
-  `@ActiveProfiles("test")` (PostgreSQL local, base de pruebas).
+  `@ActiveProfiles("test")` (PostgreSQL local, base o esquema de pruebas).
 - Integración de punta a punta: `@SpringBootTest` + `@ActiveProfiles("test")` contra el
-  PostgreSQL 18 local (base `mi_bolsillo_test`, sin contenedores).
+  PostgreSQL 18 local (base `mi_bolsillo_test` o esquema `pruebas`, sin contenedores). Si
+  limpian datos, usan `support/persistence/DatabaseCleaner`, que se niega a borrar fuera de
+  ellos.
 - Las pruebas de `service`, `controller` y de configuración no necesitan base de datos.
 - Nombres de métodos de prueba en inglés y descriptivos
   (`createExpense_returnsCreated_whenRequestIsValid`). Los comentarios, en español.
