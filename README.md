@@ -24,17 +24,18 @@ La API ya permite:
 
 Cada usuario solo puede ver y usar sus propios datos.
 
-Todavía no hay pantallas en la web ni en el móvil, ni consulta del balance, ni borrado de
-registros.
+La web ya tiene las pantallas de estas funciones. Todavía no hay pantallas en el móvil, ni
+consulta del balance, ni borrado de registros.
 
 ## Carpetas del proyecto
 
 | Carpeta | Para qué sirve | Estado |
 |---|---|---|
 | [`backend-mi-bolsillo/`](backend-mi-bolsillo/) | API REST con la lógica de negocio y la base de datos | En funcionamiento |
-| [`web/`](web/) | Cliente web | Proyecto base, sin pantallas propias |
+| [`web/`](web/) | Cliente web | Pantallas de sesión, categorías, ingresos, gastos, historial y presupuesto |
 | [`mobile/`](mobile/) | Aplicación móvil | Proyecto base, sin pantallas propias |
 | [`contracts/`](contracts/) | Contrato de la API | Cubre las funciones de la lista anterior |
+| [`packages/api-client/`](packages/api-client/) | Tipos de la API generados desde el contrato | Los usa la web |
 | [`docs/`](docs/) | Casos de uso y modelo entidad-relación | Documentación |
 | [`specs/`](specs/) | Especificación, plan y tareas de cada funcionalidad | Documentación |
 
@@ -85,11 +86,15 @@ configuración completa está en [`backend-mi-bolsillo/CLAUDE.md`](backend-mi-bo
 
 ### `web/`
 
-Cliente web con Next.js 16, React 19, TypeScript y Tailwind CSS 4. Por ahora conserva la página
-inicial que genera Next.js.
+Cliente web con Next.js 16, React 19, TypeScript y Tailwind CSS 4. Tiene las pantallas de registro,
+inicio de sesión, categorías y subcategorías, ingresos y gastos, historial mensual y presupuesto.
+Necesita un archivo `web/.env` con `API_BASE_URL` (copia `web/.env.example`). Más detalles en
+[`web/README.md`](web/README.md).
 
 ```powershell
+cd web
 npm install
+copy .env.example .env
 npm run dev
 ```
 
@@ -106,8 +111,8 @@ npm start
 ### `contracts/`
 
 [`openapi.yaml`](contracts/openapi.yaml) define las rutas, los datos y los errores de la API. Es la
-fuente de verdad: un cambio en la API se hace primero aquí. Está previsto generar desde este
-archivo el cliente que usarán la web y el móvil, en `packages/api-client/` (todavía no existe).
+fuente de verdad: un cambio en la API se hace primero aquí. De este archivo se generan los tipos
+que usa la web, en [`packages/api-client/`](packages/api-client/). El móvil todavía no los usa.
 
 ### `docs/`
 
