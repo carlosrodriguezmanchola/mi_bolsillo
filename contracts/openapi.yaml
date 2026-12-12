@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Mi Bolsillo API
-  version: 1.2.0
+  version: 1.3.0
   description: |
     API REST de Mi Bolsillo. Este archivo es la fuente de verdad de la forma de la API
     (constitución, principio II): backend y clientes se ajustan a él.
@@ -9,7 +9,8 @@ info:
     Cubre registro, inicio de sesión y renovación de sesión (spec 001-user-auth) y
     categorías, subcategorías, presupuesto, ingresos y gastos
     (spec 002-categories-transactions), y totales y saldos de un mes con la fecha y hora de
-    registro de cada movimiento (spec 004-web-home-timeline).
+    registro de cada movimiento (spec 004-web-home-timeline), y la eliminación de ingresos y
+    gastos (spec 005-delete-income-expense).
 
     Salvo las operaciones de `Auth`, todo exige un token de acceso (`bearerAuth`) y solo
     opera sobre datos del usuario autenticado. Un recurso de otro usuario se responde igual
@@ -572,6 +573,24 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/BusinessRule'
+    delete:
+      tags: [Incomes]
+      operationId: deleteIncome
+      summary: Eliminar un ingreso
+      description: |
+        Elimina de forma permanente un ingreso del usuario autenticado. No se puede deshacer.
+        El ingreso deja de contar en el historial, en los totales y en los saldos. No elimina
+        su categoría ni su subcategoría. Un ingreso de otro usuario, inexistente o ya eliminado
+        se responde igual: `404`.
+      responses:
+        '204':
+          description: Ingreso eliminado. Sin cuerpo.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/v1/expenses:
     get:
@@ -699,6 +718,25 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/BusinessRule'
+    delete:
+      tags: [Expenses]
+      operationId: deleteExpense
+      summary: Eliminar un gasto
+      description: |
+        Elimina de forma permanente un gasto del usuario autenticado. No se puede deshacer.
+        El gasto deja de contar en el historial, en los totales y en los saldos y, si su
+        categoría tiene límite, en el consumo del presupuesto del mes de su fecha (la alerta de
+        presupuesto excedido se recalcula sin él). No elimina su categoría ni su subcategoría.
+        Un gasto de otro usuario, inexistente o ya eliminado se responde igual: `404`.
+      responses:
+        '204':
+          description: Gasto eliminado. Sin cuerpo.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/v1/balance:
     get:
