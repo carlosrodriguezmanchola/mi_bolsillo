@@ -193,7 +193,7 @@ test("un movimiento a las 23:59 del último día del mes queda en ese mes aunque
 	await rellenar(page, { descripcion: "Cena de fin de mes", valor: "50", metodo: "Efectivo", fecha: "2026-11-30T23:59" });
 	await page.getByRole("button", { name: "Agregar gasto" }).click();
 	await expect(visible(page, "Gasto registrado")).toBeVisible();
-	await expect(visible(page, /30\/11\/2026 23:59/)).toBeVisible();
+	await expect(visible(page, /30\/11\/2026 11:59 p\. m\./)).toBeVisible();
 	await expect(page.getByRole("link", { name: /noviembre de 2026/ })).toHaveAttribute("href", "/expenses?month=2026-11");
 	await contexto.close();
 });

@@ -146,7 +146,7 @@ pantalla "No encontrado", igual para un recurso ajeno que para uno inexistente (
 
 | Concepto | Representación | Reglas |
 |---|---|---|
-| Fecha y hora de un movimiento | texto `AAAA-MM-DDTHH:mm:ss` | Nunca se convierte a `Date`; se formatea cortando la cadena a `DD/MM/AAAA HH:mm` (24 h) |
+| Fecha y hora de un movimiento | texto `AAAA-MM-DDTHH:mm:ss` | Nunca se convierte a `Date`; se formatea cortando la cadena a `DD/MM/AAAA` más la hora; la spec 004 (FR-025) la muestra en 12 horas, `2:30 p. m.` |
 | Ahora en Bogotá | texto `AAAA-MM-DDTHH:mm` | Calculado en el servidor con `Intl.DateTimeFormat` y zona `America/Bogota`, tras `connection()` |
 | Mes | texto `AAAA-MM` | Coincide con el `month` de la API |
 | Valor | número JSON (de la API) | Mostrado con `Intl.NumberFormat("es-CO")`, 2 decimales; escrito por el usuario como texto con `.` o `,` decimal |

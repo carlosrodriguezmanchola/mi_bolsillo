@@ -34,6 +34,7 @@ export async function createIncomeAction(
 	}
 
 	revalidatePath("/incomes");
+	revalidatePath("/");
 	return { ...initialFormState(values), status: "success", result: result.data };
 }
 
@@ -62,6 +63,7 @@ export async function updateIncomeAction(
 	}
 
 	revalidatePath("/incomes");
+	revalidatePath("/");
 	revalidatePath(`/incomes/${incomeId}`);
 	return { ...initialFormState(values), status: "success", result: result.data };
 }

@@ -2,6 +2,8 @@ package com.mibolsillo.backend.expense;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -16,6 +18,8 @@ import org.springframework.web.context.WebApplicationContext;
 import com.mibolsillo.backend.category.persistence.CategoryRepository;
 import com.mibolsillo.backend.category.persistence.SubcategoryRepository;
 import com.mibolsillo.backend.category.model.Subcategory;
+import com.mibolsillo.backend.config.TimeProperties;
+import com.mibolsillo.backend.expense.model.Expense;
 import com.mibolsillo.backend.expense.persistence.ExpenseRepository;
 import com.mibolsillo.backend.support.persistence.DatabaseCleaner;
 import com.mibolsillo.backend.support.web.ApiClient;
@@ -48,6 +52,9 @@ class ExpenseIntegrationTest {
 
 	@Autowired
 	private ExpenseRepository expenseRepository;
+
+	@Autowired
+	private TimeProperties timeProperties;
 
 	private ApiClient api;
 	private long ana;
@@ -186,6 +193,54 @@ class ExpenseIntegrationTest {
 		Reply found = api.get(ana, PATH + "/" + id).expect(200);
 		assertThat(found.id("$.category.id")).isEqualTo(comida);
 		assertThat(found.<String>read("$.category.name")).isEqualTo("Alimentos");
+	}
+
+	@Test
+	void create_returnsTheRegistrationDateTime_inTheApplicationZone() {
+		LocalDateTime before = LocalDateTime.now(timeProperties.timeZone()).minusSeconds(2);
+
+		Reply created = api.post(ana, PATH, body(comida, "20.00", "2026-12-02T12:00:00")).expect(201);
+
+		LocalDateTime after = LocalDateTime.now(timeProperties.timeZone()).plusSeconds(2);
+		String createdAt = created.<String>read("$.createdAt");
+		assertThat(createdAt).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}");
+		assertThat(LocalDateTime.parse(createdAt)).isBetween(before, after);
+	}
+
+	@Test
+	void modifying_neverChangesTheRegistrationDateTime() {
+		long id = expense();
+		String registered = api.get(ana, PATH + "/" + id).expect(200).<String>read("$.createdAt");
+
+		api.put(ana, PATH + "/" + id, body(comida, "30.50", "2026-12-02T12:00:00")).expect(200);
+		api.patch(ana, PATH + "/" + id, "{\"amount\":7}").expect(200);
+
+		Reply found = api.get(ana, PATH + "/" + id).expect(200);
+		assertThat(found.<String>read("$.createdAt")).isEqualTo(registered);
+	}
+
+	@Test
+	void patch_rejectsTheRegistrationDateTime_asANonModifiableField() {
+		long id = expense();
+
+		Reply rejected = api.patch(ana, PATH + "/" + id, "{\"createdAt\":\"2020-01-01T00:00:00\"}").expect(400);
+
+		assertThat(rejected.<List<String>>read("$.errors[*].field")).contains("createdAt");
+	}
+
+	@Test
+	void history_includesTheRegistrationDateTime_andOldRowsComeWithNull() {
+		long recent = expense();
+		// Un gasto anterior al cambio: se guarda con el constructor sin fecha de registro.
+		expenseRepository.saveAndFlush(new Expense(userRepository.findById(ana).orElseThrow(),
+				categoryRepository.findById(comida).orElseThrow(), null, "Antiguo", new BigDecimal("5.00"),
+				"Efectivo", LocalDateTime.of(2026, 12, 3, 8, 0)));
+
+		Reply page = api.get(ana, PATH + "?month=2026-12").expect(200);
+
+		assertThat(page.<List<String>>read("$.content[?(@.id == " + recent + ")].createdAt")).hasSize(1)
+				.doesNotContainNull();
+		assertThat(page.body()).contains("\"createdAt\":null");
 	}
 
 }

@@ -55,6 +55,13 @@ public class Income {
 	@Column(name = "receipt_method", nullable = false, length = 50)
 	private String receiptMethod;
 
+	/**
+	 * Fecha y hora en que se registró el movimiento. Se fija una sola vez, al crearlo. Es {@code null}
+	 * en los movimientos anteriores a este dato: no se rellena, porque sería inventarlo.
+	 */
+	@Column(name = "created_at", nullable = true, updatable = false, secondPrecision = 0)
+	private LocalDateTime createdAt;
+
 	/** Constructor para JPA. */
 	protected Income() {
 	}
@@ -63,6 +70,14 @@ public class Income {
 			String receiptMethod, LocalDateTime transactionDate) {
 		this.user = user;
 		update(category, subcategory, description, amount, receiptMethod, transactionDate);
+	}
+
+	/** Registra el movimiento y deja constancia del momento en que se hizo. */
+	public Income(User user, Category category, Subcategory subcategory, String description, BigDecimal amount,
+			String receiptMethod, LocalDateTime transactionDate, LocalDateTime createdAt) {
+		this(user, category, subcategory, description, amount, receiptMethod, transactionDate);
+		// Se trunca, no se redondea, igual que la fecha del movimiento.
+		this.createdAt = createdAt.truncatedTo(ChronoUnit.SECONDS);
 	}
 
 	/** Cambia los datos del ingreso; el dueño se mantiene. */
@@ -108,6 +123,10 @@ public class Income {
 
 	public String getReceiptMethod() {
 		return receiptMethod;
+	}
+
+	public LocalDateTime getCreatedAt() {
+		return createdAt;
 	}
 
 }

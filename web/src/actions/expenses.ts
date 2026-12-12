@@ -34,6 +34,7 @@ export async function createExpenseAction(
 	}
 
 	revalidatePath("/expenses");
+	revalidatePath("/");
 	revalidatePath("/budget");
 	// El gasto ya está guardado: la alerta de presupuesto viaja aparte y no es un error.
 	return {
@@ -66,6 +67,7 @@ export async function updateExpenseAction(
 	}
 
 	revalidatePath("/expenses");
+	revalidatePath("/");
 	revalidatePath(`/expenses/${expenseId}`);
 	revalidatePath("/budget");
 	return {

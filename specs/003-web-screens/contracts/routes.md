@@ -19,7 +19,7 @@ en todas las pantallas privadas (FR-007).
 |---|---|---|---|---|
 | `/login` | pública | `next`, `reason=expired`, `registered=1` | — | `loginAction` |
 | `/register` | pública | — | — | `registerAction` |
-| `/` | privada | — | ninguna (solo el menú, sin datos propios; decisión de `/speckit-clarify`) | `logoutAction` (en el menú) |
+| `/` | privada | — | los ingresos, gastos y saldos del mes: ver la spec 004, [`../../004-web-home-timeline/contracts/routes.md`](../../004-web-home-timeline/contracts/routes.md) (antes: solo el menú, sin datos propios) | `logoutAction` (en el menú) |
 | `/categories` | privada | `type` (`INCOME`/`EXPENSE`) | `listCategories` | — |
 | `/categories/new` | privada | — | — | `createCategoryAction` |
 | `/categories/[categoryId]` | privada | — | `getCategory`, `listSubcategories` | `updateCategoryAction` |

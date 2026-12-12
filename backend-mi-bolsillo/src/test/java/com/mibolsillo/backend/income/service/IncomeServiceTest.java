@@ -3,6 +3,7 @@ package com.mibolsillo.backend.income.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -31,6 +32,7 @@ import com.mibolsillo.backend.income.dto.IncomeRequest;
 import com.mibolsillo.backend.income.dto.IncomeResponse;
 import com.mibolsillo.backend.income.model.Income;
 import com.mibolsillo.backend.income.persistence.IncomeRepository;
+import com.mibolsillo.backend.shared.service.CurrentDateTime;
 import com.mibolsillo.backend.shared.service.CurrentMonth;
 import com.mibolsillo.backend.shared.service.MergePatcher;
 import com.mibolsillo.backend.user.model.User;
@@ -47,6 +49,7 @@ class IncomeServiceTest {
 
 	private static final long USER_ID = 1L;
 	private static final LocalDateTime DATE = LocalDateTime.of(2026, 11, 30, 23, 59, 59);
+	private static final LocalDateTime REGISTERED_AT = LocalDateTime.of(2026, 12, 11, 9, 15, 42);
 
 	private static final JsonMapper MAPPER = JsonMapper.builder()
 			.enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
@@ -66,6 +69,9 @@ class IncomeServiceTest {
 	@Mock
 	private CurrentMonth currentMonth;
 
+	@Mock
+	private CurrentDateTime currentDateTime;
+
 	private IncomeService incomeService;
 
 	private final User user = new User("Ana", "ana@correo.com", "$2a$hash");
@@ -83,8 +89,10 @@ class IncomeServiceTest {
 
 	@BeforeEach
 	void setUp() {
+		// Casi todas las pruebas crean ingresos: la fecha de registro es siempre la misma.
+		lenient().when(currentDateTime.now()).thenReturn(REGISTERED_AT);
 		incomeService = new IncomeService(incomeRepository, categoryService, userService,
-				new MergePatcher(MAPPER, validatorFactory.getValidator()), currentMonth);
+				new MergePatcher(MAPPER, validatorFactory.getValidator()), currentMonth, currentDateTime);
 	}
 
 	private Category category(long id, String name) {
@@ -167,6 +175,54 @@ class IncomeServiceTest {
 		assertThat(response.receiptMethod()).isEqualTo("Efectivo");
 		assertThat(response.amount()).isEqualTo(new BigDecimal("1000.00"));
 		assertThat(response.transactionDate()).isEqualTo(DATE);
+	}
+
+	@Test
+	void create_savesTheRegistrationDateTime_fromTheClock() {
+		classifies(salario);
+		when(userService.getAuthenticatedUser(USER_ID)).thenReturn(user);
+		when(incomeRepository.saveAndFlush(any(Income.class))).thenAnswer(inv -> inv.getArgument(0));
+
+		IncomeResponse response = incomeService.create(USER_ID, request(3L, "1500", DATE));
+
+		ArgumentCaptor<Income> saved = ArgumentCaptor.forClass(Income.class);
+		verify(incomeRepository).saveAndFlush(saved.capture());
+		assertThat(saved.getValue().getCreatedAt()).isEqualTo(REGISTERED_AT);
+		assertThat(response.createdAt()).isEqualTo(REGISTERED_AT);
+	}
+
+	@Test
+	void replaceAndPatch_doNotChangeTheRegistrationDateTime() {
+		Income income = new Income(user, salario, null, "Nómina", new BigDecimal("1000"), "Transferencia", DATE,
+				REGISTERED_AT);
+		ReflectionTestUtils.setField(income, "id", 7L);
+		when(incomeRepository.findByIdAndUserId(7L, USER_ID)).thenReturn(Optional.of(income));
+		classifies(salario);
+		when(incomeRepository.saveAndFlush(income)).thenReturn(income);
+
+		incomeService.replace(USER_ID, 7L, request(3L, "2000", DATE.plusDays(1)));
+		IncomeResponse patched = incomeService.patch(USER_ID, 7L, (ObjectNode) MAPPER.readTree("{\"amount\": 3}"));
+
+		assertThat(income.getCreatedAt()).isEqualTo(REGISTERED_AT);
+		assertThat(patched.createdAt()).isEqualTo(REGISTERED_AT);
+	}
+
+	@Test
+	void get_returnsNullRegistrationDateTime_forAnOldIncome() {
+		existing();
+
+		assertThat(incomeService.get(USER_ID, 7L).createdAt()).isNull();
+	}
+
+	@Test
+	void sums_delegateToTheRepositoryWithTheUserId_andKeepTwoDecimals() {
+		LocalDateTime from = LocalDateTime.of(2026, 12, 1, 0, 0);
+		LocalDateTime to = LocalDateTime.of(2027, 1, 1, 0, 0);
+		when(incomeRepository.sumAmountInRange(USER_ID, from, to)).thenReturn(new BigDecimal("1500"));
+		when(incomeRepository.sumAmountBefore(USER_ID, from)).thenReturn(BigDecimal.ZERO);
+
+		assertThat(incomeService.sumInRange(USER_ID, from, to)).isEqualTo(new BigDecimal("1500.00"));
+		assertThat(incomeService.sumBefore(USER_ID, from)).isEqualTo(new BigDecimal("0.00"));
 	}
 
 }

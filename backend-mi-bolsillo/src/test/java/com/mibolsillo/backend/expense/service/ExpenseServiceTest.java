@@ -3,6 +3,7 @@ package com.mibolsillo.backend.expense.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -33,6 +34,7 @@ import com.mibolsillo.backend.expense.dto.ExpenseRequest;
 import com.mibolsillo.backend.expense.dto.ExpenseResponse;
 import com.mibolsillo.backend.expense.model.Expense;
 import com.mibolsillo.backend.expense.persistence.ExpenseRepository;
+import com.mibolsillo.backend.shared.service.CurrentDateTime;
 import com.mibolsillo.backend.shared.service.CurrentMonth;
 import com.mibolsillo.backend.shared.service.MergePatcher;
 import com.mibolsillo.backend.user.model.User;
@@ -49,6 +51,7 @@ class ExpenseServiceTest {
 
 	private static final long USER_ID = 1L;
 	private static final LocalDateTime DATE = LocalDateTime.of(2026, 11, 30, 23, 59, 59);
+	private static final LocalDateTime REGISTERED_AT = LocalDateTime.of(2026, 12, 11, 9, 15, 42);
 
 	private static final JsonMapper MAPPER = JsonMapper.builder()
 			.enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
@@ -71,6 +74,9 @@ class ExpenseServiceTest {
 	@Mock
 	private BudgetService budgetService;
 
+	@Mock
+	private CurrentDateTime currentDateTime;
+
 	private ExpenseService expenseService;
 
 	private final User user = new User("Ana", "ana@correo.com", "$2a$hash");
@@ -88,8 +94,11 @@ class ExpenseServiceTest {
 
 	@BeforeEach
 	void setUp() {
+		// Casi todas las pruebas crean gastos: la fecha de registro es siempre la misma.
+		lenient().when(currentDateTime.now()).thenReturn(REGISTERED_AT);
 		expenseService = new ExpenseService(expenseRepository, categoryService, userService,
-				new MergePatcher(MAPPER, validatorFactory.getValidator()), currentMonth, budgetService);
+				new MergePatcher(MAPPER, validatorFactory.getValidator()), currentMonth, budgetService,
+				currentDateTime);
 	}
 
 	private Category category(long id, String name) {
@@ -187,6 +196,54 @@ class ExpenseServiceTest {
 		assertThat(response.description()).isEqualTo("Almuerzo");
 		assertThat(response.paymentMethod()).isEqualTo("Efectivo");
 		assertThat(response.transactionDate()).isEqualTo(DATE);
+	}
+
+	@Test
+	void create_savesTheRegistrationDateTime_fromTheClock() {
+		classifies(comida);
+		when(userService.getAuthenticatedUser(USER_ID)).thenReturn(user);
+		when(expenseRepository.saveAndFlush(any(Expense.class))).thenAnswer(inv -> inv.getArgument(0));
+
+		ExpenseResponse response = expenseService.create(USER_ID, request(3L, "12.5", DATE));
+
+		ArgumentCaptor<Expense> saved = ArgumentCaptor.forClass(Expense.class);
+		verify(expenseRepository).saveAndFlush(saved.capture());
+		assertThat(saved.getValue().getCreatedAt()).isEqualTo(REGISTERED_AT);
+		assertThat(response.createdAt()).isEqualTo(REGISTERED_AT);
+	}
+
+	@Test
+	void replaceAndPatch_doNotChangeTheRegistrationDateTime() {
+		Expense expense = new Expense(user, comida, null, "Almuerzo", new BigDecimal("1000"), "Efectivo", DATE,
+				REGISTERED_AT);
+		ReflectionTestUtils.setField(expense, "id", 7L);
+		when(expenseRepository.findByIdAndUserId(7L, USER_ID)).thenReturn(Optional.of(expense));
+		classifies(comida);
+		when(expenseRepository.saveAndFlush(expense)).thenReturn(expense);
+
+		expenseService.replace(USER_ID, 7L, request(3L, "2000", DATE.plusDays(1)));
+		ExpenseResponse patched = expenseService.patch(USER_ID, 7L, (ObjectNode) MAPPER.readTree("{\"amount\": 3}"));
+
+		assertThat(expense.getCreatedAt()).isEqualTo(REGISTERED_AT);
+		assertThat(patched.createdAt()).isEqualTo(REGISTERED_AT);
+	}
+
+	@Test
+	void get_returnsNullRegistrationDateTime_forAnOldExpense() {
+		existing();
+
+		assertThat(expenseService.get(USER_ID, 7L).createdAt()).isNull();
+	}
+
+	@Test
+	void sums_delegateToTheRepositoryWithTheUserId_andKeepTwoDecimals() {
+		LocalDateTime from = LocalDateTime.of(2026, 12, 1, 0, 0);
+		LocalDateTime to = LocalDateTime.of(2027, 1, 1, 0, 0);
+		when(expenseRepository.sumAmountInRange(USER_ID, from, to)).thenReturn(new BigDecimal("1500"));
+		when(expenseRepository.sumAmountBefore(USER_ID, from)).thenReturn(BigDecimal.ZERO);
+
+		assertThat(expenseService.sumInRange(USER_ID, from, to)).isEqualTo(new BigDecimal("1500.00"));
+		assertThat(expenseService.sumBefore(USER_ID, from)).isEqualTo(new BigDecimal("0.00"));
 	}
 
 }

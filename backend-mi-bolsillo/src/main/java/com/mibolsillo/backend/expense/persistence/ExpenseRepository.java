@@ -30,4 +30,15 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 	BigDecimal sumAmount(@Param("userId") Long userId, @Param("categoryId") Long categoryId,
 			@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
+	/** Suma de los gastos del usuario con fecha en {@code [from, to)}; 0 si no hay. */
+	@Query("select coalesce(sum(e.amount), 0) from Expense e where e.user.id = :userId "
+			+ "and e.transactionDate >= :from and e.transactionDate < :to")
+	BigDecimal sumAmountInRange(@Param("userId") Long userId, @Param("from") LocalDateTime from,
+			@Param("to") LocalDateTime to);
+
+	/** Suma de todos los gastos del usuario con fecha anterior a {@code to}; 0 si no hay. */
+	@Query("select coalesce(sum(e.amount), 0) from Expense e where e.user.id = :userId "
+			+ "and e.transactionDate < :to")
+	BigDecimal sumAmountBefore(@Param("userId") Long userId, @Param("to") LocalDateTime to);
+
 }
