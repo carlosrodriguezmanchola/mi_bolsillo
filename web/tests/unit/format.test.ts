@@ -13,10 +13,17 @@ describe("formatMoney", () => {
 });
 
 describe("formatDateTime", () => {
-	it("corta la cadena sin pasar por Date", () => {
-		expect(formatDateTime("2026-12-02T14:30:00")).toBe("02/12/2026 14:30");
-		expect(formatDateTime("2026-12-31T23:59:59")).toBe("31/12/2026 23:59");
-		expect(formatDateTime("2026-01-01T00:00:00")).toBe("01/01/2026 00:00");
+	it("corta la cadena sin pasar por Date y da la hora en 12 horas (FR-025)", () => {
+		expect(formatDateTime("2026-12-02T14:30:00")).toBe("02/12/2026 2:30 p. m.");
+		expect(formatDateTime("2026-12-31T23:59:59")).toBe("31/12/2026 11:59 p. m.");
+		expect(formatDateTime("2026-01-01T00:00:00")).toBe("01/01/2026 12:00 a. m.");
+	});
+
+	it("el mediodía es 12:00 p. m. y pasada la medianoche 12:30 a. m.", () => {
+		expect(formatDateTime("2026-12-02T12:00:00")).toBe("02/12/2026 12:00 p. m.");
+		expect(formatDateTime("2026-12-02T12:59:59")).toBe("02/12/2026 12:59 p. m.");
+		expect(formatDateTime("2026-12-02T00:30:00")).toBe("02/12/2026 12:30 a. m.");
+		expect(formatDateTime("2026-12-02T01:05:00")).toBe("02/12/2026 1:05 a. m.");
 	});
 
 	it("devuelve el texto tal cual si no tiene el formato esperado", () => {

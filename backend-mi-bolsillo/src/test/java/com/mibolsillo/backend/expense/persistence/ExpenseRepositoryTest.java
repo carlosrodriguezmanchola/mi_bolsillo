@@ -74,4 +74,63 @@ class ExpenseRepositoryTest {
 				Integer.class, column);
 	}
 
+	private Expense save(User user, Category category, String amount, LocalDateTime date) {
+		return expenseRepository.saveAndFlush(new Expense(user, category, null, "Movimiento", new BigDecimal(amount),
+				"Efectivo", date));
+	}
+
+	@Test
+	void sumAmountInRange_addsOnlyTheUsersMovementsInsideTheHalfOpenRange() {
+		User ana = userRepository.saveAndFlush(new User("Ana", "ana@correo.com", "$2a$hash"));
+		User luis = userRepository.saveAndFlush(new User("Luis", "luis@correo.com", "$2a$hash"));
+		Category anaCategory = categoryRepository
+				.saveAndFlush(new Category(ana, "Comida", CategoryType.EXPENSE, "icono", null));
+		Category luisCategory = categoryRepository
+				.saveAndFlush(new Category(luis, "Comida", CategoryType.EXPENSE, "icono", null));
+		LocalDateTime from = LocalDateTime.of(2026, 12, 1, 0, 0);
+		LocalDateTime to = LocalDateTime.of(2027, 1, 1, 0, 0);
+		save(ana, anaCategory, "100.10", from);
+		save(ana, anaCategory, "200.20", LocalDateTime.of(2026, 12, 31, 23, 59, 59));
+		save(ana, anaCategory, "300.30", LocalDateTime.of(2026, 11, 30, 23, 59, 59));
+		save(ana, anaCategory, "400.40", to);
+		save(luis, luisCategory, "999.99", LocalDateTime.of(2026, 12, 15, 12, 0));
+
+		assertThat(expenseRepository.sumAmountInRange(ana.getId(), from, to)).isEqualByComparingTo("300.30");
+	}
+
+	@Test
+	void sumAmountInRange_returnsZero_whenThereAreNoMovements() {
+		User ana = userRepository.saveAndFlush(new User("Ana", "ana@correo.com", "$2a$hash"));
+
+		assertThat(expenseRepository.sumAmountInRange(ana.getId(), LocalDateTime.of(2026, 12, 1, 0, 0),
+				LocalDateTime.of(2027, 1, 1, 0, 0))).isEqualByComparingTo("0");
+	}
+
+	@Test
+	void sumAmountBefore_addsTheWholeHistoryBeforeTheLimit_forTheUserOnly() {
+		User ana = userRepository.saveAndFlush(new User("Ana", "ana@correo.com", "$2a$hash"));
+		User luis = userRepository.saveAndFlush(new User("Luis", "luis@correo.com", "$2a$hash"));
+		Category anaCategory = categoryRepository
+				.saveAndFlush(new Category(ana, "Comida", CategoryType.EXPENSE, "icono", null));
+		Category luisCategory = categoryRepository
+				.saveAndFlush(new Category(luis, "Comida", CategoryType.EXPENSE, "icono", null));
+		LocalDateTime limit = LocalDateTime.of(2026, 12, 1, 0, 0);
+		save(ana, anaCategory, "0.10", LocalDateTime.of(2010, 1, 1, 8, 0));
+		save(ana, anaCategory, "0.20", LocalDateTime.of(2026, 11, 30, 23, 59, 59));
+		save(ana, anaCategory, "0.30", limit);
+		save(ana, anaCategory, "5.00", LocalDateTime.of(2027, 3, 1, 8, 0));
+		save(luis, luisCategory, "999.99", LocalDateTime.of(2026, 1, 1, 8, 0));
+
+		// 0,10 + 0,20 debe dar exactamente 0,30, sin errores de coma flotante.
+		assertThat(expenseRepository.sumAmountBefore(ana.getId(), limit)).isEqualByComparingTo("0.30");
+	}
+
+	@Test
+	void sumAmountBefore_returnsZero_whenThereAreNoMovements() {
+		User ana = userRepository.saveAndFlush(new User("Ana", "ana@correo.com", "$2a$hash"));
+
+		assertThat(expenseRepository.sumAmountBefore(ana.getId(), LocalDateTime.of(2026, 12, 1, 0, 0)))
+				.isEqualByComparingTo("0");
+	}
+
 }

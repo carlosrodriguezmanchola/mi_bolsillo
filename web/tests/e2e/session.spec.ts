@@ -57,13 +57,16 @@ test("sin sesión una pantalla privada lleva a login y vuelve a ella", async ({ 
 	expect(await page.evaluate(() => document.cookie)).not.toContain("mb_");
 });
 
-test("con sesión, login y registro llevan a la pantalla principal, que solo tiene el menú", async ({ page }) => {
+test("con sesión, login y registro llevan a la pantalla principal, con el menú y sin las tarjetas", async ({ page }) => {
 	await page.goto("/login");
 	await iniciarSesion(page, email);
 	await expect(page).toHaveURL(/\/$/);
 	for (const enlace of ["Categorías", "Ingresos", "Gastos", "Presupuesto"]) {
 		await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: enlace })).toBeVisible();
 	}
+	// La pantalla principal ya no es un menú de tarjetas: muestra los movimientos del mes (spec 004).
+	await expect(page.getByRole("heading", { name: "¿Qué quieres hacer?" })).toHaveCount(0);
+	await expect(page.getByRole("heading", { level: 1 })).toContainText("Movimientos de");
 
 	await page.goto("/login");
 	await expect(page).toHaveURL(/\/$/);

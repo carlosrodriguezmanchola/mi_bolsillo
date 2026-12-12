@@ -110,3 +110,41 @@ export async function registrarMovimientos(page: Page, tipo: "gasto" | "ingreso"
 		await expect(page.getByText(confirmacion).filter({ visible: true })).toBeVisible();
 	}
 }
+
+export interface DiasDelMes {
+	/** Hoy en Bogotá, `AAAA-MM-DD`. */
+	hoy: string;
+	mes: string;
+	primero: string;
+	ultimo: string;
+	/** Un día antes de hoy; no existe si hoy es el primer día del mes. */
+	anterior?: string;
+	/** Un día después de hoy; no existe si hoy es el último día del mes. */
+	posterior?: string;
+}
+
+/**
+ * Elige los días de las pruebas **relativos a hoy y al mes**, nunca con fechas fijas ni
+ * suponiendo que hoy está a mitad de mes: así las pruebas no fallan el primer o el último día del
+ * mes (cuando no hay día anterior o posterior) ni al cambiar de mes.
+ */
+export function diasDelMes(ahora: string = ahoraBogota()): DiasDelMes {
+	const mes = ahora.slice(0, 7);
+	const hoyNumero = Number(ahora.slice(8, 10));
+	const [anio, numero] = mes.split("-").map(Number);
+	const ultimoNumero = new Date(Date.UTC(anio, numero, 0)).getUTCDate();
+	const dia = (n: number) => `${mes}-${String(n).padStart(2, "0")}`;
+	return {
+		hoy: dia(hoyNumero),
+		mes,
+		primero: dia(1),
+		ultimo: dia(ultimoNumero),
+		anterior: hoyNumero > 1 ? dia(hoyNumero - 1) : undefined,
+		posterior: hoyNumero < ultimoNumero ? dia(hoyNumero + 1) : undefined,
+	};
+}
+
+/** `fechaHora("2026-12-11", "08:00")` → `2026-12-11T08:00`. */
+export function fechaHora(dia: string, hora: string): string {
+	return `${dia}T${hora}`;
+}

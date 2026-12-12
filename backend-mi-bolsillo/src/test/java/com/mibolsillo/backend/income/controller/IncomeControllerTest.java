@@ -86,7 +86,7 @@ class IncomeControllerTest {
 	void create_returnsCreatedWithLocation_whenRequestIsValid() throws Exception {
 		when(incomeService.create(eq(1L), any(IncomeRequest.class))).thenReturn(
 				new IncomeResponse(8L, new NamedReference(3L, "Salario"), null, "Nómina", new BigDecimal("1500.00"),
-						"Transferencia", LocalDateTime.of(2026, 12, 2, 10, 30)));
+						"Transferencia", LocalDateTime.of(2026, 12, 2, 10, 30), null));
 
 		mockMvc.perform(create(body("amount", "1500.00")))
 				.andExpect(status().isCreated())

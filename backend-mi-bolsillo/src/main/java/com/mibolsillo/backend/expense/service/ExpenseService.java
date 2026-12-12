@@ -1,5 +1,8 @@
 package com.mibolsillo.backend.expense.service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 
 import org.springframework.stereotype.Service;
@@ -13,6 +16,7 @@ import com.mibolsillo.backend.expense.dto.ExpenseResponse;
 import com.mibolsillo.backend.expense.model.Expense;
 import com.mibolsillo.backend.expense.persistence.ExpenseRepository;
 import com.mibolsillo.backend.shared.dto.PageResponse;
+import com.mibolsillo.backend.shared.service.CurrentDateTime;
 import com.mibolsillo.backend.shared.service.CurrentMonth;
 import com.mibolsillo.backend.shared.service.MergePatcher;
 import com.mibolsillo.backend.shared.service.MonthRange;
@@ -31,16 +35,18 @@ public class ExpenseService {
 	private final MergePatcher mergePatcher;
 	private final CurrentMonth currentMonth;
 	private final BudgetService budgetService;
+	private final CurrentDateTime currentDateTime;
 
 	public ExpenseService(ExpenseRepository expenseRepository, CategoryService categoryService,
 			UserService userService, MergePatcher mergePatcher, CurrentMonth currentMonth,
-			BudgetService budgetService) {
+			BudgetService budgetService, CurrentDateTime currentDateTime) {
 		this.expenseRepository = expenseRepository;
 		this.categoryService = categoryService;
 		this.userService = userService;
 		this.mergePatcher = mergePatcher;
 		this.currentMonth = currentMonth;
 		this.budgetService = budgetService;
+		this.currentDateTime = currentDateTime;
 	}
 
 	/**
@@ -66,7 +72,8 @@ public class ExpenseService {
 		Classification classification = classify(userId, request);
 		User user = userService.getAuthenticatedUser(userId);
 		return save(userId, new Expense(user, classification.category(), classification.subcategory(),
-				request.description(), request.amount(), request.paymentMethod(), request.transactionDate()));
+				request.description(), request.amount(), request.paymentMethod(), request.transactionDate(),
+				currentDateTime.now()));
 	}
 
 	/** Un gasto propio del usuario. */
@@ -90,6 +97,24 @@ public class ExpenseService {
 		Expense expense = getOwned(userId, expenseId);
 		ExpenseRequest request = mergePatcher.apply(ExpenseRequest.from(expense), patch, ExpenseRequest.class);
 		return apply(userId, expense, request);
+	}
+
+	/**
+	 * Suma de los gastos del usuario con fecha en {@code [from, to)}, con dos decimales; 0,00 si no
+	 * hay ninguno.
+	 */
+	@Transactional(readOnly = true)
+	public BigDecimal sumInRange(Long userId, LocalDateTime from, LocalDateTime to) {
+		return expenseRepository.sumAmountInRange(userId, from, to).setScale(2, RoundingMode.UNNECESSARY);
+	}
+
+	/**
+	 * Suma de todos los gastos del usuario con fecha anterior a {@code to}, con dos decimales; 0,00
+	 * si no hay ninguno. No tiene límite de años.
+	 */
+	@Transactional(readOnly = true)
+	public BigDecimal sumBefore(Long userId, LocalDateTime to) {
+		return expenseRepository.sumAmountBefore(userId, to).setScale(2, RoundingMode.UNNECESSARY);
 	}
 
 	private Expense getOwned(Long userId, Long expenseId) {

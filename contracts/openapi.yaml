@@ -1,14 +1,15 @@
 openapi: 3.1.0
 info:
   title: Mi Bolsillo API
-  version: 1.1.0
+  version: 1.2.0
   description: |
     API REST de Mi Bolsillo. Este archivo es la fuente de verdad de la forma de la API
     (constitución, principio II): backend y clientes se ajustan a él.
 
     Cubre registro, inicio de sesión y renovación de sesión (spec 001-user-auth) y
     categorías, subcategorías, presupuesto, ingresos y gastos
-    (spec 002-categories-transactions).
+    (spec 002-categories-transactions), y totales y saldos de un mes con la fecha y hora de
+    registro de cada movimiento (spec 004-web-home-timeline).
 
     Salvo las operaciones de `Auth`, todo exige un token de acceso (`bearerAuth`) y solo
     opera sobre datos del usuario autenticado. Un recurso de otro usuario se responde igual
@@ -43,6 +44,8 @@ tags:
     description: Ingresos (CU-01)
   - name: Expenses
     description: Gastos (CU-02)
+  - name: Balance
+    description: Totales y saldos de un mes (spec 004-web-home-timeline)
 
 paths:
   /api/v1/auth/register:
@@ -697,6 +700,29 @@ paths:
         '422':
           $ref: '#/components/responses/BusinessRule'
 
+  /api/v1/balance:
+    get:
+      tags: [Balance]
+      operationId: getBalance
+      summary: Totales y saldos de un mes
+      description: |
+        Total de ingresos, total de gastos y saldo del mes, y saldo acumulado de todo el
+        historial hasta el final de ese mes. Solo cuenta los movimientos del usuario
+        autenticado. Si se omite `month`, el mes actual en la zona de la aplicación.
+      parameters:
+        - $ref: '#/components/parameters/Month'
+      responses:
+        '200':
+          description: Totales y saldos del mes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalanceResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
 components:
   headers:
     Location:
@@ -1204,6 +1230,14 @@ components:
           type: string
         transactionDate:
           $ref: '#/components/schemas/TransactionDate'
+        createdAt:
+          description: |
+            Fecha y hora local (sin zona horaria) en que se registró el movimiento. Nunca
+            cambia al modificarlo. Los movimientos registrados antes de que existiera este
+            dato vienen en `null`.
+          oneOf:
+            - $ref: '#/components/schemas/TransactionDate'
+            - type: 'null'
 
     ExpenseRequest:
       type: object
@@ -1276,6 +1310,14 @@ components:
           type: string
         transactionDate:
           $ref: '#/components/schemas/TransactionDate'
+        createdAt:
+          description: |
+            Fecha y hora local (sin zona horaria) en que se registró el movimiento. Nunca
+            cambia al modificarlo. Los movimientos registrados antes de que existiera este
+            dato vienen en `null`.
+          oneOf:
+            - $ref: '#/components/schemas/TransactionDate'
+            - type: 'null'
         budget:
           description: |
             Solo tiene valor al registrar o modificar un gasto de una categoría con límite;
@@ -1283,6 +1325,33 @@ components:
           oneOf:
             - $ref: '#/components/schemas/BudgetStatus'
             - type: 'null'
+
+    BalanceResponse:
+      type: object
+      required: [month, incomeTotal, expenseTotal, monthBalance, accumulatedBalance]
+      properties:
+        month:
+          $ref: '#/components/schemas/Month'
+        incomeTotal:
+          type: number
+          minimum: 0
+          description: Suma de los ingresos con fecha dentro del mes. `0` si no hay.
+          example: 3000000.00
+        expenseTotal:
+          type: number
+          minimum: 0
+          description: Suma de los gastos con fecha dentro del mes. `0` si no hay.
+          example: 1250500.00
+        monthBalance:
+          type: number
+          description: '`incomeTotal` menos `expenseTotal`. Puede ser negativo.'
+          example: 1749500.00
+        accumulatedBalance:
+          type: number
+          description: |
+            Ingresos menos gastos de todos los movimientos del usuario hasta el final del mes
+            indicado, sin límite de años. No cuenta los de meses posteriores. Puede ser negativo.
+          example: 8200000.50
 
     BudgetStatus:
       type: object

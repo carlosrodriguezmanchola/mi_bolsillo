@@ -1,5 +1,9 @@
 package com.mibolsillo.backend.income.service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,6 +16,7 @@ import com.mibolsillo.backend.income.dto.IncomeResponse;
 import com.mibolsillo.backend.income.model.Income;
 import com.mibolsillo.backend.income.persistence.IncomeRepository;
 import com.mibolsillo.backend.shared.dto.PageResponse;
+import com.mibolsillo.backend.shared.service.CurrentDateTime;
 import com.mibolsillo.backend.shared.service.CurrentMonth;
 import com.mibolsillo.backend.shared.service.MergePatcher;
 import com.mibolsillo.backend.shared.service.MonthRange;
@@ -29,14 +34,17 @@ public class IncomeService {
 	private final UserService userService;
 	private final MergePatcher mergePatcher;
 	private final CurrentMonth currentMonth;
+	private final CurrentDateTime currentDateTime;
 
 	public IncomeService(IncomeRepository incomeRepository, CategoryService categoryService,
-			UserService userService, MergePatcher mergePatcher, CurrentMonth currentMonth) {
+			UserService userService, MergePatcher mergePatcher, CurrentMonth currentMonth,
+			CurrentDateTime currentDateTime) {
 		this.incomeRepository = incomeRepository;
 		this.categoryService = categoryService;
 		this.userService = userService;
 		this.mergePatcher = mergePatcher;
 		this.currentMonth = currentMonth;
+		this.currentDateTime = currentDateTime;
 	}
 
 	/**
@@ -53,14 +61,15 @@ public class IncomeService {
 
 	/**
 	 * Registra un ingreso a nombre del usuario en una de sus categorías de ingreso (y, si la indica,
-	 * en una subcategoría de ella). La fecha y hora se guardan sin fracciones de segundo.
+	 * en una subcategoría de ella). La fecha y hora se guardan sin fracciones de segundo, y se deja
+	 * constancia del momento del registro (que no cambia al modificarlo).
 	 */
 	@Transactional
 	public IncomeResponse create(Long userId, IncomeRequest request) {
 		Classification classification = classify(userId, request);
 		User user = userService.getAuthenticatedUser(userId);
 		return save(new Income(user, classification.category(), classification.subcategory(), request.description(),
-				request.amount(), request.receiptMethod(), request.transactionDate()));
+				request.amount(), request.receiptMethod(), request.transactionDate(), currentDateTime.now()));
 	}
 
 	/** Un ingreso propio del usuario. */
@@ -84,6 +93,24 @@ public class IncomeService {
 		Income income = getOwned(userId, incomeId);
 		IncomeRequest request = mergePatcher.apply(IncomeRequest.from(income), patch, IncomeRequest.class);
 		return apply(userId, income, request);
+	}
+
+	/**
+	 * Suma de los ingresos del usuario con fecha en {@code [from, to)}, con dos decimales; 0,00 si
+	 * no hay ninguno.
+	 */
+	@Transactional(readOnly = true)
+	public BigDecimal sumInRange(Long userId, LocalDateTime from, LocalDateTime to) {
+		return incomeRepository.sumAmountInRange(userId, from, to).setScale(2, RoundingMode.UNNECESSARY);
+	}
+
+	/**
+	 * Suma de todos los ingresos del usuario con fecha anterior a {@code to}, con dos decimales; 0,00
+	 * si no hay ninguno. No tiene límite de años.
+	 */
+	@Transactional(readOnly = true)
+	public BigDecimal sumBefore(Long userId, LocalDateTime to) {
+		return incomeRepository.sumAmountBefore(userId, to).setScale(2, RoundingMode.UNNECESSARY);
 	}
 
 	private Income getOwned(Long userId, Long incomeId) {

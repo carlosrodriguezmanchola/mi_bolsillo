@@ -12,6 +12,7 @@ type IncomePage = components["schemas"]["IncomePage"];
 type ExpenseResponse = components["schemas"]["ExpenseResponse"];
 type ExpensePage = components["schemas"]["ExpensePage"];
 type BudgetStatus = components["schemas"]["BudgetStatus"];
+type BalanceResponse = components["schemas"]["BalanceResponse"];
 
 export type ReadResult<T> = { ok: true; data: T } | { ok: false; problem: ApiProblem };
 
@@ -134,4 +135,15 @@ export const getCategoryBudget = cache(
 		);
 		return result.ok ? { ok: true, data: result.data } : result;
 	},
+);
+
+/** Totales y saldos de un mes (el del mes y el acumulado); los calcula el servidor. */
+export const getBalance = cache(
+	async (month: string): Promise<ReadResult<BalanceResponse>> =>
+		settle(
+			await apiCall(
+				(client) => client.GET("/api/v1/balance", { params: { query: { month } } }),
+				{ auth: true },
+			),
+		),
 );

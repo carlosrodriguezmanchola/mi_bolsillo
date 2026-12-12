@@ -89,7 +89,7 @@ class ExpenseControllerTest {
 
 	private static ExpenseResponse response() {
 		return new ExpenseResponse(8L, new NamedReference(3L, "Comida"), null, "Almuerzo", new BigDecimal("12.50"),
-				"Efectivo", LocalDateTime.of(2026, 12, 2, 10, 30), null);
+				"Efectivo", LocalDateTime.of(2026, 12, 2, 10, 30), null, null);
 	}
 
 	@Test
