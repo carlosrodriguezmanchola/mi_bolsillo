@@ -1,5 +1,9 @@
 package com.mibolsillo.backend.expense.controller;
 
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.doThrow;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -208,6 +212,38 @@ class ExpenseControllerTest {
 		mockMvc.perform(create(body("amount", "12.50")))
 				.andExpect(status().is(422))
 				.andExpect(jsonPath("$.errors[0].field").value("categoryId"));
+	}
+
+	@Test
+	void delete_returnsNoContent_andPassesTheUserAndTheId() throws Exception {
+		mockMvc.perform(asUser(delete(PATH + "/8")))
+				.andExpect(status().isNoContent())
+				.andExpect(content().string(""));
+
+		verify(expenseService).delete(1L, 8L);
+	}
+
+	@Test
+	void delete_returnsNotFoundInSpanish_whenTheServiceCannotFindTheExpense() throws Exception {
+		doThrow(new ResourceNotFoundException("El gasto no existe.")).when(expenseService).delete(1L, 9L);
+
+		mockMvc.perform(asUser(delete(PATH + "/9")))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.detail").value("El gasto no existe."));
+	}
+
+	@Test
+	void delete_returnsBadRequest_whenTheIdIsNotANumber() throws Exception {
+		mockMvc.perform(asUser(delete(PATH + "/abc"))).andExpect(status().isBadRequest());
+
+		verifyNoInteractions(expenseService);
+	}
+
+	@Test
+	void delete_requiresAToken() throws Exception {
+		mockMvc.perform(delete(PATH + "/8")).andExpect(status().isUnauthorized());
+
+		verifyNoInteractions(expenseService);
 	}
 
 }

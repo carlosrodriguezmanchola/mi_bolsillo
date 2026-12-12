@@ -113,6 +113,19 @@ public class IncomeService {
 		return incomeRepository.sumAmountBefore(userId, to).setScale(2, RoundingMode.UNNECESSARY);
 	}
 
+	/**
+	 * Elimina de forma permanente un ingreso propio. Un registro de otro usuario, inexistente o ya
+	 * eliminado se trata igual: {@link ResourceNotFoundException}, sin revelar si existe. No hay nada
+	 * más que recalcular: totales, saldos se calculan al consultarlos. La
+	 * categoría y la subcategoría no se tocan.
+	 */
+	@Transactional
+	public void delete(Long userId, Long incomeId) {
+		if (incomeRepository.deleteOwned(incomeId, userId) == 0) {
+			throw new ResourceNotFoundException("El ingreso no existe.");
+		}
+	}
+
 	private Income getOwned(Long userId, Long incomeId) {
 		return incomeRepository.findByIdAndUserId(incomeId, userId)
 				.orElseThrow(() -> new ResourceNotFoundException("El ingreso no existe."));

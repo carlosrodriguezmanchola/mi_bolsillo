@@ -1,5 +1,6 @@
 package com.mibolsillo.backend.income.service;
 
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -223,6 +224,25 @@ class IncomeServiceTest {
 
 		assertThat(incomeService.sumInRange(USER_ID, from, to)).isEqualTo(new BigDecimal("1500.00"));
 		assertThat(incomeService.sumBefore(USER_ID, from)).isEqualTo(new BigDecimal("0.00"));
+	}
+
+	@Test
+	void delete_removesTheUsersIncome_withoutTouchingTheCategory() {
+		when(incomeRepository.deleteOwned(7L, USER_ID)).thenReturn(1);
+
+		incomeService.delete(USER_ID, 7L);
+
+		verify(incomeRepository).deleteOwned(7L, USER_ID);
+		verifyNoInteractions(categoryService);
+	}
+
+	@Test
+	void delete_throwsNotFound_whenNothingWasDeleted() {
+		when(incomeRepository.deleteOwned(9L, USER_ID)).thenReturn(0);
+
+		assertThatThrownBy(() -> incomeService.delete(USER_ID, 9L))
+				.isInstanceOf(ResourceNotFoundException.class)
+				.hasMessage("El ingreso no existe.");
 	}
 
 }

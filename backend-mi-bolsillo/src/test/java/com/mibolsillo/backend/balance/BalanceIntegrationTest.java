@@ -191,4 +191,36 @@ class BalanceIntegrationTest {
 				.containsExactly("El mes debe tener el formato AAAA-MM");
 	}
 
+	@Test
+	void deleting_aMovement_removesItFromTheTotalsAndTheBalances() {
+		income(ana, anaSalary, "3000000.00", "2026-12-02T09:00:00");
+		long duplicated = expenseId(ana, anaFood, "100000.00", "2026-12-05T10:00:00");
+		expense(ana, anaFood, "350000.00", "2026-12-06T10:00:00");
+		Reply before = api.get(ana, PATH + "?month=2026-12").expect(200);
+		assertThat(before.body()).contains("\"expenseTotal\":450000.00", "\"monthBalance\":2550000.00",
+				"\"accumulatedBalance\":2550000.00");
+
+		api.delete(ana, "/api/v1/expenses/" + duplicated).expect(204);
+
+		Reply after = api.get(ana, PATH + "?month=2026-12").expect(200);
+		assertThat(after.body()).contains("\"incomeTotal\":3000000.00", "\"expenseTotal\":350000.00",
+				"\"monthBalance\":2650000.00", "\"accumulatedBalance\":2650000.00");
+	}
+
+	@Test
+	void deleting_theOnlyExpenseOfTheMonth_leavesTheTotalAtZero() {
+		long only = expenseId(ana, anaFood, "40.50", "2026-12-05T10:00:00");
+
+		api.delete(ana, "/api/v1/expenses/" + only).expect(204);
+
+		assertThat(api.get(ana, PATH + "?month=2026-12").expect(200).body()).contains("\"expenseTotal\":0.00",
+				"\"monthBalance\":0.00");
+	}
+
+	private long expenseId(long userId, long categoryId, String amount, String date) {
+		return api.post(userId, "/api/v1/expenses", "{\"categoryId\":" + categoryId + ",\"description\":\"Gasto\","
+				+ "\"amount\":" + amount + ",\"paymentMethod\":\"Efectivo\",\"transactionDate\":\"" + date + "\"}")
+				.expect(201).id("$.id");
+	}
+
 }

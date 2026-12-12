@@ -62,8 +62,20 @@ public final class ApiClient {
 		return send(userId, HttpMethod.PATCH, path, json, "application/merge-patch+json");
 	}
 
-	private Reply send(long userId, HttpMethod method, String path, String json, String contentType) {
-		var builder = request(method, path).with(jwt().jwt(j -> j.subject(String.valueOf(userId))));
+	public Reply delete(long userId, String path) {
+		return send(userId, HttpMethod.DELETE, path, null, null);
+	}
+
+	/** Petición sin token de acceso, para comprobar que una operación privada se rechaza. */
+	public Reply deleteWithoutToken(String path) {
+		return send(null, HttpMethod.DELETE, path, null, null);
+	}
+
+	private Reply send(Long userId, HttpMethod method, String path, String json, String contentType) {
+		var builder = request(method, path);
+		if (userId != null) {
+			builder = builder.with(jwt().jwt(j -> j.subject(String.valueOf(userId))));
+		}
 		if (json != null) {
 			builder.contentType(contentType).content(json);
 		}

@@ -117,6 +117,19 @@ public class ExpenseService {
 		return expenseRepository.sumAmountBefore(userId, to).setScale(2, RoundingMode.UNNECESSARY);
 	}
 
+	/**
+	 * Elimina de forma permanente un gasto propio. Un registro de otro usuario, inexistente o ya
+	 * eliminado se trata igual: {@link ResourceNotFoundException}, sin revelar si existe. No hay nada
+	 * más que recalcular: totales, saldos, consumo del presupuesto se calculan al consultarlos. La
+	 * categoría y la subcategoría no se tocan.
+	 */
+	@Transactional
+	public void delete(Long userId, Long expenseId) {
+		if (expenseRepository.deleteOwned(expenseId, userId) == 0) {
+			throw new ResourceNotFoundException("El gasto no existe.");
+		}
+	}
+
 	private Expense getOwned(Long userId, Long expenseId) {
 		return expenseRepository.findByIdAndUserId(expenseId, userId)
 				.orElseThrow(() -> new ResourceNotFoundException("El gasto no existe."));

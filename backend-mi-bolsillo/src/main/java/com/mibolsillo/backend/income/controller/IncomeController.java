@@ -6,6 +6,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -80,6 +81,12 @@ public class IncomeController {
 	public IncomeResponse patch(@AuthenticationPrincipal Jwt jwt, @PathVariable Long incomeId,
 			@RequestBody ObjectNode patch) {
 		return incomeService.patch(CurrentUser.id(jwt), incomeId, patch);
+	}
+
+	@DeleteMapping("/{incomeId}")
+	public ResponseEntity<Void> delete(@AuthenticationPrincipal Jwt jwt, @PathVariable Long incomeId) {
+		incomeService.delete(CurrentUser.id(jwt), incomeId);
+		return ResponseEntity.noContent().build();
 	}
 
 }

@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -40,5 +41,15 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 	@Query("select coalesce(sum(e.amount), 0) from Expense e where e.user.id = :userId "
 			+ "and e.transactionDate < :to")
 	BigDecimal sumAmountBefore(@Param("userId") Long userId, @Param("to") LocalDateTime to);
+
+	/**
+	 * Elimina un gasto del usuario en una sola sentencia y devuelve cuántas filas borró: {@code 1} si
+	 * existía y era suyo; {@code 0} si es de otro usuario, no existe o ya se eliminó. No se carga la
+	 * entidad antes de borrarla: así dos peticiones simultáneas sobre la misma fila no pueden fallar por
+	 * un conflicto de estado, solo una de ellas borra y la otra recibe {@code 0}.
+	 */
+	@Modifying
+	@Query("delete from Expense e where e.id = :id and e.user.id = :userId")
+	int deleteOwned(@Param("id") Long id, @Param("userId") Long userId);
 
 }
