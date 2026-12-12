@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DeletedNotice } from "@/components/list/deleted-notice";
 import { MonthPicker } from "@/components/list/month-picker";
 import { Pagination } from "@/components/list/pagination";
 import { TransactionList } from "@/components/list/transaction-list";
@@ -34,6 +35,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
 					Registrar gasto
 				</Link>
 			</div>
+			{params.deleted === "1" ? <DeletedNotice message="Gasto eliminado." /> : null}
 			<MonthPicker basePath="/expenses" month={month} currentMonth={now.month} />
 			<TransactionList
 				kind="expense"
