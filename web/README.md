@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mi Bolsillo: cliente web
 
-## Getting Started
+Pantallas web para usar la API de Mi Bolsillo: registro e inicio de sesión, categorías y
+subcategorías con su logo y límite de presupuesto, ingresos y gastos, historial mensual y resumen
+de presupuesto. Está hecha con Next.js 16 (App Router), React 19, TypeScript y Tailwind CSS 4.
 
-First, run the development server:
+Todo el texto visible está en español y las fechas se manejan en `America/Bogota`, sin zona
+horaria ni milisegundos. La spec, el plan y las tareas están en
+[`specs/003-web-screens/`](../specs/003-web-screens/).
+
+## Cómo funciona
+
+El navegador **nunca llama al backend**. Los componentes de servidor leen los datos, las Server
+Actions escriben y un único Route Handler (`/api/categories/[categoryId]/subcategories`) carga las
+subcategorías al cambiar de categoría. La sesión vive en dos cookies `HttpOnly` que escribe el
+servidor, así que el JavaScript de la página no puede leer los tokens. `src/proxy.ts` renueva el
+acceso cuando vence y protege las rutas privadas.
+
+## Estructura de `src/`
+
+| Carpeta | Contenido |
+|---|---|
+| `app/` | Rutas. `(public)/` tiene `/login` y `/register`; `(private)/` tiene el resto y exige sesión. |
+| `actions/` | Server Actions (`"use server"`): cada una comprueba la sesión antes de hacer nada. |
+| `components/` | `ui/` (campos, botones, avisos), `forms/`, `list/` (historial) y `budget/`. |
+| `lib/api/` | Cliente de la API (solo servidor), lecturas con `React.cache` y errores normalizados. |
+| `lib/session/` | Cookies de sesión y `requireSession()`. |
+| `lib/validation/` | Reglas de los formularios, compartidas entre el navegador y el servidor. |
+| `lib/format/`, `lib/time/` | Dinero, fechas y meses. |
+| `lib/icons/` | Catálogo de íconos de las categorías. |
+| `proxy.ts` | Renovación de la sesión y protección de rutas. |
+
+Los tipos de la API **no se escriben a mano**: se generan desde `contracts/openapi.yaml` en
+[`packages/api-client/`](../packages/api-client/) y la web los importa con el alias
+`@api-client/schema`.
+
+## Configuración
+
+Copia `.env.example` a `.env` y escribe la dirección del backend:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Qué es |
+|---|---|
+| `API_BASE_URL` | Solo el origen del backend, por ejemplo `http://localhost:8080` o la URL de producción. Sin barra final ni `/api/v1`: las rutas van en el código. |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Es una variable solo de servidor (no lleva `NEXT_PUBLIC_`). Si falta o no es una URL válida, la web
+no arranca y el error nombra la variable. `.env` no se versiona.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Comandos
 
-## Learn More
+En Windows PowerShell puede fallar `npm` por `npm.ps1`; usa Git Bash o `npm.cmd`.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm run build && npm start
+npm run lint
+npm run typecheck    # tsc --noEmit, contra los tipos generados
+npm test             # pruebas unitarias, de contrato y de componentes (Vitest)
+npm run e2e          # Playwright; necesita la web y el backend levantados
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`npm run e2e` no arranca ningún servidor: apunta a `E2E_BASE_URL` (por defecto
+`http://localhost:3000`). Cada ejecución crea usuarios nuevos. La guía completa para validar las
+cinco historias está en [`specs/003-web-screens/quickstart.md`](../specs/003-web-screens/quickstart.md).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Si cambia `contracts/openapi.yaml`, regenera los tipos y comprueba que no hay desvíos:
 
-## Deploy on Vercel
+```bash
+cd ../packages/api-client && npm run generate && npm run check
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Íconos
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Los logos de las categorías son de Font Awesome Free (estilo sólido). **Se importan siempre por
+archivo**, nunca desde la raíz del paquete, para no cargar los miles de íconos en el bundle:
+
+```ts
+import { faUtensils } from "@fortawesome/free-solid-svg-icons/faUtensils"; // sí
+import { faUtensils } from "@fortawesome/free-solid-svg-icons";            // no (ESLint lo rechaza)
+```
+
+El identificador que se guarda en la API es el nombre en kebab-case (`utensils`), el mismo que usa
+`FontAwesome6` en Expo, para que la app móvil pueda dibujarlo sin traducción.
+
+### Atribución
+
+Los íconos de [Font Awesome Free](https://fontawesome.com) están bajo licencia
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) y el código del paquete bajo MIT.
