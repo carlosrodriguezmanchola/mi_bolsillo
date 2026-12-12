@@ -10,17 +10,20 @@ rectangle "Mi Bolsillo" {
   usecase "Validar datos de la categoría" as VAL
   usecase "Verificar nombre no duplicado" as DUP
   usecase "Mostrar mensaje de error" as ERR
+  usecase "Crear subcategoría" as SUB
 }
 
 usuario --> CU03
 CU03 ..> VAL : <<include>>
 VAL ..> DUP : <<include>>
 ERR ..> VAL : <<extend>>
+SUB ..> CU03 : <<extend>>
 
 note right of CU03
   **Actor:** Usuario
   **Precondición:** el usuario está en el apartado "Categorías".
-  **Datos:** nombre, tipo (ingreso o gasto), ícono opcional.
+  **Datos:** nombre, tipo (ingreso o gasto), ícono y,
+  solo en las de gasto, límite de presupuesto opcional.
 
   **Flujo principal:**
   1. El usuario abre el formulario de nueva categoría.
@@ -32,10 +35,16 @@ note right of CU03
   6. El sistema guarda la categoría y la muestra en la lista.
 
   **Flujos alternos:**
-  5a. El nombre está vacío o no se eligió el tipo:
-      el sistema muestra un mensaje de error.
+  5a. El nombre está vacío, no se eligió el tipo o falta
+      el ícono: el sistema muestra un mensaje de error.
   5b. Ya existe una categoría con ese nombre y tipo:
       el sistema avisa y no la duplica.
+
+  **Flujo opcional (subcategorías):**
+  6a. Dentro de una categoría propia, el usuario crea una
+      subcategoría con nombre (obligatorio) y logo
+      (opcional). El sistema no permite nombres repetidos
+      en la misma categoría.
 
   **Postcondición:** la categoría queda disponible para
   clasificar ingresos o gastos según su tipo.

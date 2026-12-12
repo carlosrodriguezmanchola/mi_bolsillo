@@ -99,6 +99,9 @@ web/out/
 web/build/
 web/.vercel
 web/next-env.d.ts
+# Web: resultados de las pruebas e2e (Playwright)
+web/test-results/
+web/playwright-report/
 
 # ==================================================================
 # Mobile: React Native / Expo (mobile/)

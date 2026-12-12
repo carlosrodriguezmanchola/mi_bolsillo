@@ -22,13 +22,15 @@ ERR ..> VAL : <<extend>>
 note right of CU01
   **Actor:** Usuario
   **Precondición:** el usuario está en el apartado "Ingresos".
-  **Datos:** descripción, valor, fecha, categoría,
+  **Datos:** descripción, valor, fecha y hora, categoría,
+  subcategoría (opcional, de la categoría elegida) y
   método de recepción.
 
   **Flujo principal:**
   1. El usuario abre el formulario "Registrar ingresos".
-  2. Ingresa descripción, valor y fecha.
-  3. Selecciona la categoría y el método de recepción.
+  2. Ingresa descripción, valor y fecha y hora.
+  3. Selecciona la categoría, si quiere una de sus
+     subcategorías, y el método de recepción.
   4. Presiona "Agregar ingreso".
   5. El sistema valida los datos.
   6. El sistema guarda el ingreso y lo muestra en "Mis ingresos".

@@ -26,13 +26,15 @@ ERR ..> VAL : <<extend>>
 note right of CU02
   **Actor:** Usuario
   **Precondición:** el usuario está en el apartado "Gastos".
-  **Datos:** descripción, valor, fecha, categoría,
+  **Datos:** descripción, valor, fecha y hora, categoría,
+  subcategoría (opcional, de la categoría elegida) y
   método de pago.
 
   **Flujo principal:**
   1. El usuario abre el formulario "Registrar gastos".
-  2. Ingresa descripción, valor y fecha.
-  3. Selecciona la categoría y el método de pago.
+  2. Ingresa descripción, valor y fecha y hora.
+  3. Selecciona la categoría, si quiere una de sus
+     subcategorías, y el método de pago.
   4. Presiona "Agregar gasto".
   5. El sistema valida los datos.
   6. El sistema guarda el gasto y lo muestra en "Mis gastos".
