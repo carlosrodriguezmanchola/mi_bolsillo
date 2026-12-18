@@ -89,7 +89,7 @@ export function LoginForm({
 			<Button type="submit" pending={pending} pendingLabel="Ingresando…">
 				Ingresar
 			</Button>
-			<p className="text-sm text-muted">
+			<p className="text-sm text-text-muted">
 				¿No tienes cuenta?{" "}
 				<Link href="/register" className="font-medium text-primary underline">
 					Crear cuenta

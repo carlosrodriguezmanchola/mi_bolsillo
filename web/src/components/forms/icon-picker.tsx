@@ -3,6 +3,7 @@
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 import { IconGlyph } from "@/components/ui/icon-glyph";
 import { controlClass } from "@/components/ui/field";
+import { InlineError } from "@/components/ui/inline-error";
 import { type IconEntry, iconCatalog } from "@/lib/icons/catalog";
 
 type Option = { id: string; label: string; entry: IconEntry | null };
@@ -87,9 +88,9 @@ export function IconPicker({
 				aria-invalid={error ? true : undefined}
 				aria-describedby={errorId}
 				tabIndex={-1}
-				className="grid max-h-56 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 overflow-y-auto rounded-md border border-border p-2"
+				className="grid max-h-56 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 overflow-y-auto rounded-md border border-border bg-surface p-2"
 			>
-				{options.length === 0 ? <p className="col-span-full text-sm text-muted">No hay logos con ese nombre.</p> : null}
+				{options.length === 0 ? <p className="col-span-full text-sm text-text-muted">No hay logos con ese nombre.</p> : null}
 				{options.map((option, index) => {
 					const checked = option.id === value && (optional || option.id !== "");
 					return (
@@ -106,7 +107,7 @@ export function IconPicker({
 							tabIndex={option.id === tabStop ? 0 : -1}
 							onClick={() => setValue(option.id)}
 							onKeyDown={(event) => onKeyDown(event, index)}
-							className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-md border p-2 text-xs ${checked ? "border-primary bg-surface font-semibold" : "border-border"}`}
+							className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-md border p-2 text-xs ${checked ? "border-primary bg-primary-surface font-semibold" : "border-border bg-surface"}`}
 						>
 							{option.entry ? <IconGlyph entry={option.entry} /> : <span aria-hidden="true">∅</span>}
 							<span aria-hidden="true">{option.label}</span>
@@ -115,9 +116,7 @@ export function IconPicker({
 				})}
 			</div>
 			{error ? (
-				<p id={errorId} role="alert" className="text-sm font-medium text-danger">
-					{error}
-				</p>
+				<InlineError id={errorId}>{error}</InlineError>
 			) : null}
 		</div>
 	);

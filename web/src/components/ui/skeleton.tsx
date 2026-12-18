@@ -1,5 +1,5 @@
 function Bar({ className }: { className: string }) {
-	return <div className={`animate-pulse rounded-md bg-surface ${className}`} />;
+	return <div className={`animate-pulse rounded-md bg-surface-muted ${className}`} />;
 }
 
 /** Esqueleto de una lista para `loading.tsx` o el `fallback` de `<Suspense>`. */

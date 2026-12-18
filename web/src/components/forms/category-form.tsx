@@ -6,6 +6,7 @@ import { createCategoryAction, updateCategoryAction } from "@/actions/categories
 import type { CategoryValues } from "@/actions/categories";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { InlineError } from "@/components/ui/inline-error";
 import { Field, controlClass } from "@/components/ui/field";
 import { initialFormState } from "@/lib/api/form-state";
 import { type CategoryType, validateCategory } from "@/lib/validation/category";
@@ -14,7 +15,7 @@ import { useFocusFirstInvalid } from "./use-focus-first-invalid";
 
 // El selector es pesado (catálogo de íconos): se carga solo en las pantallas que lo usan.
 const IconPicker = dynamic(() => import("./icon-picker").then((module) => module.IconPicker), {
-	loading: () => <p className="text-sm text-muted">Cargando logos…</p>,
+	loading: () => <p className="text-sm text-text-muted">Cargando logos…</p>,
 });
 
 const TYPE_LABEL: Record<CategoryType, string> = { INCOME: "Ingreso", EXPENSE: "Gasto" };
@@ -107,9 +108,7 @@ export function CategoryForm(props: Props) {
 						))}
 					</div>
 					{errorOf("type") ? (
-						<p role="alert" className="text-sm font-medium text-danger">
-							{errorOf("type")}
-						</p>
+						<InlineError>{errorOf("type")}</InlineError>
 					) : null}
 				</fieldset>
 			) : (
@@ -122,7 +121,7 @@ export function CategoryForm(props: Props) {
 
 			<div className="flex flex-col gap-1.5">
 				<span className="text-sm font-medium">
-					Logo <span className="text-muted">(obligatorio)</span>
+					Logo <span className="text-text-muted">(obligatorio)</span>
 				</span>
 				<IconPicker name="icon" label="Logo" defaultValue={state.values.icon} error={errorOf("icon")} />
 			</div>

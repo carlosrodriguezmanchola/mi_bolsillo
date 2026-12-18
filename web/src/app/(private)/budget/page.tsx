@@ -36,11 +36,11 @@ export default async function BudgetPage({ searchParams }: PageProps<"/budget">)
 			<h1 className="text-2xl font-semibold">Presupuesto</h1>
 			<MonthPicker basePath="/budget" month={month} currentMonth={now.month} />
 			{rows.length === 0 ? (
-				<section className="flex flex-col items-start gap-3 rounded-md border border-border p-6">
+				<section className="flex flex-col items-start gap-3 rounded-md border border-border bg-surface p-6">
 					<p>Aún no tienes categorías de gasto. Crea una para ver cuánto llevas gastado en cada una.</p>
 					<Link
 						href="/categories/new"
-						className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground"
+						className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-on-primary"
 					>
 						Crear categoría
 					</Link>

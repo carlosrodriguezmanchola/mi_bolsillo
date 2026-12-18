@@ -32,6 +32,19 @@ describe("BalanceSummary", () => {
 		expect(within(resumen).queryByText("8.200.000,50")).toBeNull();
 	});
 
+	it("colores (spec 006): ingresos en positivo; gastos y saldos en color de texto normal, también si el saldo es negativo", () => {
+		dibujar({ monthBalance: -250000, accumulatedBalance: -10 });
+		const resumen = screen.getByRole("region", { name: "Resumen del mes" });
+		expect(within(resumen).getByText("3.000.000,00").className).toContain("text-positive-strong");
+		for (const texto of ["1.250.500,00", "-250.000,00"]) {
+			const valor = within(resumen).getByText(texto);
+			expect(valor.className).not.toMatch(/text-alert|text-positive/);
+		}
+		fireEvent.click(boton("Acumulado"));
+		expect(within(resumen).getByText("-10,00").className).not.toMatch(/text-alert|text-positive/);
+		expect(resumen.className).toContain("bg-bg");
+	});
+
 	it("elegir «Acumulado» cambia la etiqueta y el valor sin hacer ninguna consulta", () => {
 		const consulta = vi.fn();
 		vi.stubGlobal("fetch", consulta);

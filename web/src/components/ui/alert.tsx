@@ -8,10 +8,10 @@ import { type ReactNode, useState } from "react";
 import { SvgIcon } from "./svg-icon";
 
 const variants = {
-	error: { icon: faCircleExclamation, label: "Error", role: "alert", style: "border-danger bg-danger-surface text-danger" },
-	warning: { icon: faTriangleExclamation, label: "Atención", role: "alert", style: "border-warning bg-warning-surface text-warning" },
-	success: { icon: faCircleCheck, label: "Listo", role: "status", style: "border-success bg-success-surface text-success" },
-	info: { icon: faCircleInfo, label: "Información", role: "status", style: "border-info bg-info-surface text-info" },
+	error: { icon: faCircleExclamation, label: "Error", role: "alert", style: "border-alert-strong bg-alert-surface text-alert-strong" },
+	warning: { icon: faTriangleExclamation, label: "Atención", role: "alert", style: "border-alert-strong bg-alert-surface text-alert-strong" },
+	success: { icon: faCircleCheck, label: "Listo", role: "status", style: "border-positive bg-positive-surface text-positive-strong" },
+	info: { icon: faCircleInfo, label: "Información", role: "status", style: "border-primary bg-primary-surface text-text", iconStyle: "text-primary" },
 } as const;
 
 /**
@@ -33,13 +33,14 @@ export function Alert({
 	const [open, setOpen] = useState(true);
 	if (!open) return null;
 	const { icon, label, role, style } = variants[variant];
+	const iconStyle = "iconStyle" in variants[variant] ? variants[variant].iconStyle : "";
 
 	return (
 		<div role={role} className={`flex items-start gap-3 rounded-md border p-3 ${style}`}>
-			<SvgIcon icon={icon} className="mt-0.5 size-5 shrink-0" />
+			<SvgIcon icon={icon} className={`mt-0.5 size-5 shrink-0 ${iconStyle}`} />
 			<div className="flex-1 text-sm">
 				<p className="font-semibold">{title ?? label}</p>
-				<div className="text-foreground">{children}</div>
+				<div className="text-text">{children}</div>
 			</div>
 			{dismissible ? (
 				<button

@@ -44,7 +44,7 @@ export default async function HomePage() {
 				accumulatedBalance={balance.accumulatedBalance}
 			/>
 			{timeline.isEmpty ? (
-				<p role="status" className="rounded-md border border-border p-4">
+				<p role="status" className="rounded-md border border-border bg-surface p-4">
 					Este mes aún no tienes movimientos.
 				</p>
 			) : null}
