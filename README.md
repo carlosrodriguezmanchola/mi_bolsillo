@@ -53,6 +53,7 @@ El código está en `src/main/java/com/mibolsillo/backend/`, organizado por mód
 | `category` | Categorías y subcategorías |
 | `income` | Ingresos y su historial mensual |
 | `expense` | Gastos, su historial mensual y el presupuesto por categoría |
+| `balance` | Totales de ingresos y gastos de un mes, saldo del mes y saldo acumulado |
 | `shared` | Lógica común entre módulos: paginación, filtro por mes y modificaciones parciales |
 | `common` | Manejo de errores y validaciones propias |
 | `config` | Configuración de seguridad y de zona horaria |
@@ -71,6 +72,7 @@ Rutas principales, todas bajo `/api/v1`:
 | `/categories/{categoryId}/budget` | Consumo del presupuesto en un mes |
 | `/incomes` | Ingresos |
 | `/expenses` | Gastos |
+| `/balance` | Totales y saldos de un mes (el del mes y el acumulado) |
 
 Para ejecutarla hacen falta JDK 25, PostgreSQL 18 con la base de datos creada y un archivo `.env`
 copiado de [`.env.example`](backend-mi-bolsillo/.env.example) con tus valores. Después, dentro de
@@ -87,7 +89,9 @@ configuración completa está en [`backend-mi-bolsillo/CLAUDE.md`](backend-mi-bo
 ### `web/`
 
 Cliente web con Next.js 16, React 19, TypeScript y Tailwind CSS 4. Tiene las pantallas de registro,
-inicio de sesión, categorías y subcategorías, ingresos y gastos, historial mensual y presupuesto.
+inicio de sesión, una página de inicio con la línea de tiempo del mes (ingresos y gastos por día,
+con su saldo del mes y acumulado), categorías y subcategorías, ingresos y gastos, historial
+mensual y presupuesto.
 Necesita un archivo `web/.env` con `API_BASE_URL` (copia `web/.env.example`). Más detalles en
 [`web/README.md`](web/README.md).
 
@@ -148,6 +152,7 @@ datos, guía de validación (`quickstart.md`) y tareas (`tasks.md`).
 |---|---|---|
 | [001-user-auth](specs/001-user-auth/) | Registro, inicio de sesión y renovación de la sesión | Quedan algunas pendientes |
 | [002-categories-transactions](specs/002-categories-transactions/) | Categorías, ingresos, gastos y presupuesto | Completadas |
+| [004-web-home-timeline](specs/004-web-home-timeline/) | Página de inicio con la línea de tiempo del mes, saldos y fecha de registro | En curso |
 
 ## Herramientas de desarrollo
 

@@ -18,7 +18,7 @@ const dia = (mes: string, d: number, hora = "10:00") => `${mes}-${String(d).padS
 const visible = (page: import("@playwright/test").Page, texto: string | RegExp) =>
 	page.getByText(texto).filter({ visible: true });
 
-test("historial: orden, contenido, cambio de mes, paginación, página fuera de rango, mes vacío y sin borrado", async ({ page }) => {
+test("historial: orden, contenido, cambio de mes, paginación, página fuera de rango, mes vacío y sin borrar desde la lista", async ({ page }) => {
 	test.setTimeout(240_000);
 	await crearSesion(page, "hist");
 	await crearCategoria(page, { nombre: "Comida", tipo: "Gasto", logo: "Comida" });
@@ -47,7 +47,7 @@ test("historial: orden, contenido, cambio de mes, paginación, página fuera de 
 	await expect(elementos.nth(0)).toContainText("Comida / Almuerzos");
 	await expect(elementos.nth(0)).toContainText("Efectivo");
 	await expect(elementos.nth(0)).toContainText("1,00");
-	await expect(elementos.nth(0)).toContainText(new RegExp(`22/${MES.slice(5)}/${MES.slice(0, 4)} 10:00`));
+	await expect(elementos.nth(0)).toContainText(new RegExp(`22/${MES.slice(5)}/${MES.slice(0, 4)} 10:00 a\\. m\\.`));
 
 	// 3. Paginación: sabe en qué página está y cuántas hay.
 	await expect(visible(page, "Página 1 de 2")).toBeVisible();
@@ -81,7 +81,7 @@ test("historial: orden, contenido, cambio de mes, paginación, página fuera de 
 	await expect(visible(page, "Gasto viejo")).toBeVisible();
 	await expect(page.getByRole("listitem").filter({ hasText: "Gasto 22" })).toHaveCount(0);
 	await expect(page.getByRole("listitem").filter({ hasText: "Gasto viejo" })).toContainText("45.000,50");
-	await expect(page.getByRole("listitem").filter({ hasText: "Gasto viejo" })).toContainText(new RegExp(`15/${ANTERIOR.slice(5)}/${ANTERIOR.slice(0, 4)} 09:30`));
+	await expect(page.getByRole("listitem").filter({ hasText: "Gasto viejo" })).toContainText(new RegExp(`15/${ANTERIOR.slice(5)}/${ANTERIOR.slice(0, 4)} 9:30 a\\. m\\.`));
 	await page.getByRole("link", { name: /Mes siguiente/ }).click();
 	await expect(page).toHaveURL(new RegExp(`month=${MES}`));
 
@@ -90,7 +90,7 @@ test("historial: orden, contenido, cambio de mes, paginación, página fuera de 
 	await expect(visible(page, /No hay gastos en enero de 2020/)).toBeVisible();
 	await expect(page.getByRole("link", { name: "Registrar gasto" }).first()).toBeVisible();
 
-	// 10. No se ofrece ninguna forma de borrar.
+	// 10. La lista no ofrece borrar: eliminar se hace solo desde el detalle (spec 005).
 	await page.goto("/expenses");
 	await expect(page.getByRole("button", { name: /eliminar|borrar|quitar/i })).toHaveCount(0);
 	await expect(page.getByRole("link", { name: /eliminar|borrar/i })).toHaveCount(0);
@@ -148,7 +148,7 @@ test("detalle y modificación: valor, fecha, categoría, método, quitar subcate
 	await expect(fila).not.toContainText("Almuerzos");
 	await expect(fila).toContainText("12,50");
 	await expect(fila).toContainText("Nequi");
-	await expect(fila).toContainText(new RegExp(`20/${ANTERIOR.slice(5)}/${ANTERIOR.slice(0, 4)} 08:15`));
+	await expect(fila).toContainText(new RegExp(`20/${ANTERIOR.slice(5)}/${ANTERIOR.slice(0, 4)} 8:15 a\\. m\\.`));
 	await page.goto("/expenses");
 	await expect(page.getByRole("listitem").filter({ hasText: "Almuerzo base" })).toHaveCount(0);
 

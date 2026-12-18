@@ -209,7 +209,7 @@ function TransactionFormBody({ onAnother, ...props }: Props & { onAnother: () =>
 					</Button>
 					<Link
 						href={`${text.history}?month=${month}`}
-						className="inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2 font-medium hover:bg-surface"
+						className="inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2 font-medium hover:bg-primary-surface"
 					>
 						Ver el historial de {formatMonthLabel(month)}
 					</Link>
@@ -309,7 +309,7 @@ function TransactionFormBody({ onAnother, ...props }: Props & { onAnother: () =>
 				)}
 			</Field>
 			{removedNotice ? (
-				<p role="status" className="-mt-3 text-sm text-muted">
+				<p role="status" className="-mt-3 text-sm text-text-muted">
 					{SUBCATEGORY_REMOVED}
 				</p>
 			) : null}

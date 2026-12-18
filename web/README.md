@@ -1,12 +1,14 @@
 # Mi Bolsillo: cliente web
 
 Pantallas web para usar la API de Mi Bolsillo: registro e inicio de sesión, categorías y
-subcategorías con su logo y límite de presupuesto, ingresos y gastos, historial mensual y resumen
-de presupuesto. Está hecha con Next.js 16 (App Router), React 19, TypeScript y Tailwind CSS 4.
+subcategorías con su logo y límite de presupuesto, ingresos y gastos, historial mensual, resumen
+de presupuesto y una página de inicio con la línea de tiempo del mes (los ingresos y gastos por día,
+situada en hoy, con los totales, el saldo del mes y el saldo acumulado que calcula el backend). Está hecha con Next.js 16 (App Router), React 19, TypeScript y Tailwind CSS 4.
 
 Todo el texto visible está en español y las fechas se manejan en `America/Bogota`, sin zona
 horaria ni milisegundos. La spec, el plan y las tareas están en
-[`specs/003-web-screens/`](../specs/003-web-screens/).
+[`specs/003-web-screens/`](../specs/003-web-screens/); la página de inicio, en
+[`specs/004-web-home-timeline/`](../specs/004-web-home-timeline/).
 
 ## Cómo funciona
 
@@ -22,11 +24,12 @@ acceso cuando vence y protege las rutas privadas.
 |---|---|
 | `app/` | Rutas. `(public)/` tiene `/login` y `/register`; `(private)/` tiene el resto y exige sesión. |
 | `actions/` | Server Actions (`"use server"`): cada una comprueba la sesión antes de hacer nada. |
-| `components/` | `ui/` (campos, botones, avisos), `forms/`, `list/` (historial) y `budget/`. |
+| `components/` | `ui/` (campos, botones, avisos), `forms/`, `list/` (historial), `budget/` y `home/` (línea de tiempo y resumen de la página de inicio). |
 | `lib/api/` | Cliente de la API (solo servidor), lecturas con `React.cache` y errores normalizados. |
 | `lib/session/` | Cookies de sesión y `requireSession()`. |
 | `lib/validation/` | Reglas de los formularios, compartidas entre el navegador y el servidor. |
 | `lib/format/`, `lib/time/` | Dinero, fechas y meses. |
+| `lib/timeline/` | Agrupa y ordena los movimientos del mes por día (sin sumar dinero: los saldos los da el backend). |
 | `lib/icons/` | Catálogo de íconos de las categorías. |
 | `proxy.ts` | Renovación de la sesión y protección de rutas. |
 

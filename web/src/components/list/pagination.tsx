@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 const linkClass =
-	"inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2 font-medium hover:bg-surface";
+	"inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-4 py-2 font-medium hover:bg-primary-surface";
 const disabledClass =
-	"inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2 font-medium text-muted opacity-60";
+	"inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2 font-medium bg-surface-muted text-text-disabled";
 
 /** `page` es el índice desde 0 de la API; en la dirección las páginas se cuentan desde 1. */
 function href(basePath: string, month: string, page: number): string {
@@ -60,7 +60,7 @@ export function Pagination({
 				<span>
 					Página {page + 1} de {totalPages}
 				</span>
-				<span className="text-muted"> · {total}</span>
+				<span className="text-text-muted"> · {total}</span>
 			</p>
 			{page < totalPages - 1 ? (
 				<Link href={href(basePath, month, page + 1)} className={linkClass}>
@@ -86,10 +86,10 @@ export function Pagination({
 							min={1}
 							max={totalPages}
 							defaultValue={page + 1}
-							className="min-h-11 w-28 rounded-md border border-border bg-background px-3 py-2 text-base text-foreground"
+							className="min-h-11 w-28 rounded-md border border-border bg-surface px-3 py-2 text-base text-text"
 						/>
 					</div>
-					<button type="submit" className={`${linkClass} bg-surface`}>
+					<button type="submit" className={linkClass}>
 						Ir
 					</button>
 				</form>

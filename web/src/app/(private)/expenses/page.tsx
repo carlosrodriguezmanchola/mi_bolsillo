@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DeletedNotice } from "@/components/list/deleted-notice";
 import { MonthPicker } from "@/components/list/month-picker";
 import { Pagination } from "@/components/list/pagination";
 import { TransactionList } from "@/components/list/transaction-list";
@@ -29,11 +30,12 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
 				<h1 className="text-2xl font-semibold">Mis gastos</h1>
 				<Link
 					href="/expenses/new"
-					className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground"
+					className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-on-primary"
 				>
 					Registrar gasto
 				</Link>
 			</div>
+			{params.deleted === "1" ? <DeletedNotice message="Gasto eliminado." /> : null}
 			<MonthPicker basePath="/expenses" month={month} currentMonth={now.month} />
 			<TransactionList
 				kind="expense"

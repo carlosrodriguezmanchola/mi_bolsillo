@@ -22,7 +22,7 @@ de datos propia; si algo no está en el contrato, esta spec no lo pide.
 
 ### Session 2026-12-11
 
-- Q: ¿Qué debe mostrar la "pantalla principal" a la que llega el usuario después de iniciar sesión? → A: Solo un menú de navegación a Categorías, Ingresos, Gastos y Presupuesto, sin datos propios.
+- Q: ¿Qué debe mostrar la "pantalla principal" a la que llega el usuario después de iniciar sesión? → A: Solo un menú de navegación a Categorías, Ingresos, Gastos y Presupuesto, sin datos propios. *(Reemplazado por la spec [004-web-home-timeline](../004-web-home-timeline/spec.md): la pantalla principal ahora muestra la línea de tiempo del mes.)*
 - Q: ¿Cómo debe indicar el usuario el logo de una categoría o subcategoría en el formulario? → A: Eligiéndolo de un conjunto de íconos predefinidos de una biblioteca de íconos (React Icons o Font Awesome, a decidir en el plan); el usuario asigna el ícono a cada categoría o subcategoría y no escribe texto libre.
 - Q: ¿La web debe adaptarse a distintos anchos de pantalla? → A: Sí, de forma responsive, pero sin programar para teléfonos: no hay versión ni funciones específicas de teléfono; eso corresponde a la app móvil, fuera de alcance.
 - Q: ¿Qué debe pasar con la sesión cuando el usuario cierra la pestaña o el navegador y vuelve a abrir la aplicación antes de que pase la semana de vigencia? → A: La sesión se conserva hasta que venza la renovación (1 semana) o el usuario cierre sesión.
@@ -310,6 +310,9 @@ alerta; cambiar de mes y ver que los valores cambian.
   La pantalla principal MUST mostrar únicamente el menú de navegación a Categorías, Ingresos,
   Gastos y Presupuesto, sin consultar datos del usuario, y el menú MUST estar disponible
   también en las demás pantallas privadas.
+  *(Esta regla sobre la pantalla principal quedó reemplazada por la spec
+  [004-web-home-timeline](../004-web-home-timeline/spec.md): la pantalla principal muestra los
+  movimientos del mes; el menú sigue disponible en todas las pantallas privadas.)*
 - **FR-008**: Los usuarios MUST poder cerrar su sesión; tras cerrarla, la web MUST eliminar
   las credenciales guardadas en el navegador y no mostrar datos del usuario anterior.
 - **FR-009**: Ninguna pantalla MUST mostrar la clave en texto visible por defecto, ni

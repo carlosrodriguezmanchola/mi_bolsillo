@@ -298,7 +298,7 @@ atributo `noValidate` y validación propia en español.
   Firefox; `type="month"` no lo es, ver R10). Su valor `AAAA-MM-DDTHH:mm` se envía añadiendo
   `:00`, que cumple el patrón `TransactionDateInput`.
 - Salida: el valor `AAAA-MM-DDTHH:mm:ss` de la API se formatea cortando la cadena
-  (`DD/MM/AAAA HH:mm`, 24 h), sin construir un `Date`; así el navegador nunca desplaza la hora
+  (`DD/MM/AAAA` y la hora en 24 h, `HH:mm`; **la spec 004 la pasó a 12 horas, FR-025**), sin construir un `Date`; así el navegador nunca desplaza la hora
   a su zona.
 - **"Ahora en Bogotá" y "mes actual"**: se calculan **en el servidor** con
   `Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota", … })`. Bogotá no tiene horario de

@@ -263,4 +263,31 @@ class BudgetIntegrationTest {
 		}
 	}
 
+	@Test
+	void deletingAnExpense_recalculatesTheConsumption_andRemovesTheAlertWhenBackWithinTheLimit() {
+		long duplicated = register(comida, "50", "2026-12-02T10:00:00").id("$.id");
+		register(comida, "60", "2026-12-03T10:00:00");
+		// Un gasto de otro mes de la misma categoría no cuenta en diciembre.
+		register(comida, "30", "2026-11-10T10:00:00");
+		assertBudget(budget(comida, "2026-12"), "$", "110", "110", ALERT);
+
+		api.delete(ana, PATH + "/" + duplicated).expect(204);
+
+		assertBudget(budget(comida, "2026-12"), "$", "60", "60", null);
+		assertBudget(budget(comida, "2026-11"), "$", "30", "30", null);
+		assertThat(expenseRepository.count()).isEqualTo(2);
+	}
+
+	@Test
+	void deletingAnExpense_ofACategoryWithoutLimit_onlyRemovesTheExpense() {
+		long libre = api.post(ana, CATEGORIES, "{\"name\":\"Libre\",\"type\":\"EXPENSE\",\"icon\":\"icono\"}")
+				.expect(201).id("$.id");
+		long id = register(libre, "25", "2026-12-02T10:00:00").id("$.id");
+
+		api.delete(ana, PATH + "/" + id).expect(204);
+
+		api.get(ana, PATH + "/" + id).expect(404);
+		assertThat(categoryRepository.findByIdAndUserId(libre, ana)).isPresent();
+	}
+
 }

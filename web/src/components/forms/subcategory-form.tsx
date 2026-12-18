@@ -13,7 +13,7 @@ import type { FieldErrors } from "@/lib/validation/core";
 import { useFocusFirstInvalid } from "./use-focus-first-invalid";
 
 const IconPicker = dynamic(() => import("./icon-picker").then((module) => module.IconPicker), {
-	loading: () => <p className="text-sm text-muted">Cargando logos…</p>,
+	loading: () => <p className="text-sm text-text-muted">Cargando logos…</p>,
 });
 
 type Props =
@@ -81,7 +81,7 @@ export function SubcategoryForm(props: Props) {
 
 			<div className="flex flex-col gap-1.5">
 				<span className="text-sm font-medium">
-					Logo <span className="text-muted">(opcional)</span>
+					Logo <span className="text-text-muted">(opcional)</span>
 				</span>
 				<IconPicker
 					name="icon"

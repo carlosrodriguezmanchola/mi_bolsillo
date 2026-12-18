@@ -18,7 +18,7 @@ export default async function NewIncomePage() {
 				<p>Para registrar un ingreso primero necesitas una categoría de ingreso.</p>
 				<Link
 					href="/categories/new"
-					className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground"
+					className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-on-primary"
 				>
 					Ir a Categorías
 				</Link>

@@ -220,7 +220,14 @@ export interface paths {
          */
         put: operations["replaceIncome"];
         post?: never;
-        delete?: never;
+        /**
+         * Eliminar un ingreso
+         * @description Elimina de forma permanente un ingreso del usuario autenticado. No se puede deshacer.
+         *     El ingreso deja de contar en el historial, en los totales y en los saldos. No elimina
+         *     su categoría ni su subcategoría. Un ingreso de otro usuario, inexistente o ya eliminado
+         *     se responde igual: `404`.
+         */
+        delete: operations["deleteIncome"];
         options?: never;
         head?: never;
         /** Modificar parte de un ingreso */
@@ -269,7 +276,15 @@ export interface paths {
          */
         put: operations["replaceExpense"];
         post?: never;
-        delete?: never;
+        /**
+         * Eliminar un gasto
+         * @description Elimina de forma permanente un gasto del usuario autenticado. No se puede deshacer.
+         *     El gasto deja de contar en el historial, en los totales y en los saldos y, si su
+         *     categoría tiene límite, en el consumo del presupuesto del mes de su fecha (la alerta de
+         *     presupuesto excedido se recalcula sin él). No elimina su categoría ni su subcategoría.
+         *     Un gasto de otro usuario, inexistente o ya eliminado se responde igual: `404`.
+         */
+        delete: operations["deleteExpense"];
         options?: never;
         head?: never;
         /**
@@ -277,6 +292,28 @@ export interface paths {
          * @description La respuesta incluye `budget` igual que al registrar.
          */
         patch: operations["updateExpense"];
+        trace?: never;
+    };
+    "/api/v1/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Totales y saldos de un mes
+         * @description Total de ingresos, total de gastos y saldo del mes, y saldo acumulado de todo el
+         *     historial hasta el final de ese mes. Solo cuenta los movimientos del usuario
+         *     autenticado. Si se omite `month`, el mes actual en la zona de la aplicación.
+         */
+        get: operations["getBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -505,6 +542,12 @@ export interface components {
             amount: number;
             receiptMethod: string;
             transactionDate: components["schemas"]["TransactionDate"];
+            /**
+             * @description Fecha y hora local (sin zona horaria) en que se registró el movimiento. Nunca
+             *     cambia al modificarlo. Los movimientos registrados antes de que existiera este
+             *     dato vienen en `null`.
+             */
+            createdAt?: components["schemas"]["TransactionDate"] | null;
         };
         ExpenseRequest: {
             /**
@@ -546,10 +589,40 @@ export interface components {
             paymentMethod: string;
             transactionDate: components["schemas"]["TransactionDate"];
             /**
+             * @description Fecha y hora local (sin zona horaria) en que se registró el movimiento. Nunca
+             *     cambia al modificarlo. Los movimientos registrados antes de que existiera este
+             *     dato vienen en `null`.
+             */
+            createdAt?: components["schemas"]["TransactionDate"] | null;
+            /**
              * @description Solo tiene valor al registrar o modificar un gasto de una categoría con límite;
              *     en cualquier otro caso es `null`.
              */
             budget: components["schemas"]["BudgetStatus"] | null;
+        };
+        BalanceResponse: {
+            month: components["schemas"]["Month"];
+            /**
+             * @description Suma de los ingresos con fecha dentro del mes. `0` si no hay.
+             * @example 3000000
+             */
+            incomeTotal: number;
+            /**
+             * @description Suma de los gastos con fecha dentro del mes. `0` si no hay.
+             * @example 1250500
+             */
+            expenseTotal: number;
+            /**
+             * @description `incomeTotal` menos `expenseTotal`. Puede ser negativo.
+             * @example 1749500
+             */
+            monthBalance: number;
+            /**
+             * @description Ingresos menos gastos de todos los movimientos del usuario hasta el final del mes
+             *     indicado, sin límite de años. No cuenta los de meses posteriores. Puede ser negativo.
+             * @example 8200000.5
+             */
+            accumulatedBalance: number;
         };
         BudgetStatus: {
             /** Format: int64 */
@@ -1252,6 +1325,29 @@ export interface operations {
             422: components["responses"]["BusinessRule"];
         };
     };
+    deleteIncome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incomeId: components["parameters"]["IncomeId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ingreso eliminado. Sin cuerpo. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     updateIncome: {
         parameters: {
             query?: never;
@@ -1394,6 +1490,29 @@ export interface operations {
             422: components["responses"]["BusinessRule"];
         };
     };
+    deleteExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expenseId: components["parameters"]["ExpenseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gasto eliminado. Sin cuerpo. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     updateExpense: {
         parameters: {
             query?: never;
@@ -1423,6 +1542,31 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["BusinessRule"];
+        };
+    };
+    getBalance: {
+        parameters: {
+            query?: {
+                /** @description Mes `AAAA-MM`. Si se omite, el mes actual en la zona de la aplicación. */
+                month?: components["parameters"]["Month"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Totales y saldos del mes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceResponse"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
         };
     };
 }

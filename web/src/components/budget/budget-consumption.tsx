@@ -1,4 +1,6 @@
+import { BudgetStateBadge } from "@/components/budget/budget-state-badge";
 import { Alert } from "@/components/ui/alert";
+import { getBudgetState } from "@/lib/budget/state";
 import { formatMoney, formatPercent } from "@/lib/format/money";
 import type { BudgetStatus } from "@/lib/api/form-state";
 
@@ -9,6 +11,7 @@ import type { BudgetStatus } from "@/lib/api/form-state";
  */
 export function BudgetConsumption({ budget }: { budget: BudgetStatus }) {
 	const { spent, limit, usedPercentage, alert } = budget;
+	const state = getBudgetState(budget);
 
 	return (
 		<section
@@ -21,18 +24,19 @@ export function BudgetConsumption({ budget }: { budget: BudgetStatus }) {
 					{alert}
 				</Alert>
 			) : null}
+			<BudgetStateBadge state={state} />
 			<dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-				<dt className="text-muted">Gastado en el mes</dt>
+				<dt className="text-text-muted">Gastado en el mes</dt>
 				<dd className="font-medium">{formatMoney(spent)}</dd>
 				{limit !== null ? (
 					<>
-						<dt className="text-muted">Límite</dt>
+						<dt className="text-text-muted">Límite</dt>
 						<dd className="font-medium">{formatMoney(limit)}</dd>
 					</>
 				) : null}
 				{usedPercentage !== null ? (
 					<>
-						<dt className="text-muted">Usado</dt>
+						<dt className="text-text-muted">Usado</dt>
 						<dd className="font-medium">{formatPercent(usedPercentage)}</dd>
 					</>
 				) : null}
@@ -42,7 +46,8 @@ export function BudgetConsumption({ budget }: { budget: BudgetStatus }) {
 					aria-label="Porcentaje del límite usado"
 					max={100}
 					value={Math.min(usedPercentage, 100)}
-					className="h-2 w-full"
+					data-state={state}
+					className="budget-progress h-2 w-full"
 				/>
 			) : null}
 		</section>

@@ -18,7 +18,7 @@ export default async function NewExpensePage() {
 				<p>Para registrar un gasto primero necesitas una categoría de gasto.</p>
 				<Link
 					href="/categories/new"
-					className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground"
+					className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-on-primary"
 				>
 					Ir a Categorías
 				</Link>

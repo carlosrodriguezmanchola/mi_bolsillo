@@ -52,6 +52,7 @@ entity "ingreso" as ingreso {
   * valor : DECIMAL(12,2)
   * fecha : TIMESTAMP(0)
   * metodo_recepcion : VARCHAR(50)
+  fecha_registro : TIMESTAMP(0)
 }
 
 entity "gasto" as gasto {
@@ -64,7 +65,14 @@ entity "gasto" as gasto {
   * valor : DECIMAL(12,2)
   * fecha : TIMESTAMP(0)
   * metodo_pago : VARCHAR(50)
+  fecha_registro : TIMESTAMP(0)
 }
+
+note bottom of gasto
+  **fecha_registro** (columna `created_at`): el momento en que se registró
+  el ingreso o el gasto; se fija una sola vez y no cambia al modificarlo.
+  Es opcional: los movimientos anteriores a este dato no la tienen.
+end note
 
 usuario ||--o{ categoria
 usuario ||--o{ ingreso

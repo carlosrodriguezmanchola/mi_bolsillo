@@ -4,7 +4,7 @@ import { buildMonthOptions, nextMonth, previousMonth } from "@/lib/format/month-
 import { controlClass } from "@/components/ui/field";
 
 const linkClass =
-	"inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2 font-medium hover:bg-surface";
+	"inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-4 py-2 font-medium hover:bg-primary-surface";
 
 /**
  * Selector de mes del historial. Es un formulario `GET` y enlaces: funciona sin JavaScript, el
@@ -45,7 +45,7 @@ export function MonthPicker({
 							))}
 						</select>
 					</div>
-					<button type="submit" className={`${linkClass} bg-surface`}>
+					<button type="submit" className={linkClass}>
 						Ver
 					</button>
 				</form>
