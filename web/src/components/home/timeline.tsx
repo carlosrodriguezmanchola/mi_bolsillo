@@ -35,7 +35,7 @@ export function Timeline({ days, icons }: { days: TimelineDay[]; icons: Record<n
 							</ul>
 						) : (
 							// Solo hoy puede llegar sin movimientos; los demás días vacíos no existen.
-							<p className="text-muted">Hoy no tienes movimientos.</p>
+							<p className="text-text-muted">Hoy no tienes movimientos.</p>
 						)}
 					</section>
 				);

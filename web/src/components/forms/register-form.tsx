@@ -90,7 +90,7 @@ export function RegisterForm() {
 			<Button type="submit" pending={pending} pendingLabel="Creando cuenta…">
 				Crear cuenta
 			</Button>
-			<p className="text-sm text-muted">
+			<p className="text-sm text-text-muted">
 				¿Ya tienes cuenta?{" "}
 				<Link href="/login" className="font-medium text-primary underline">
 					Iniciar sesión

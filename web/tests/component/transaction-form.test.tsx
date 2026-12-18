@@ -228,6 +228,7 @@ describe("TransactionForm: confirmación y presupuesto", () => {
 		expect(detalle).toMatch(/110\.000/);
 		expect(detalle).toMatch(/100\.000/);
 		expect(detalle).toMatch(/110 %/);
+		expect(screen.getByText("Superado")).toBeTruthy();
 		// El gasto se guardó: ningún mensaje de error de formulario.
 		expect(screen.queryByText(/no se pudo|error/i)).toBeNull();
 		expect(screen.getByRole("link", { name: /diciembre de 2026/ }).getAttribute("href")).toBe("/expenses?month=2026-12");
@@ -240,6 +241,18 @@ describe("TransactionForm: confirmación y presupuesto", () => {
 			}),
 		);
 		expect(screen.getByTestId("budget-consumption").textContent).toMatch(/90 %/);
+		expect(screen.getByText("Por superarse")).toBeTruthy();
+		expect(screen.queryByRole("alert")).toBeNull();
+	});
+
+	it("un gasto que deja la categoría en 85 % muestra «Por superarse» como estado, no como error", async () => {
+		await guardarGasto(
+			estadoExitoso({
+				budget: { categoryId: 4, month: "2026-12", spent: 85000, limit: 100000, usedPercentage: 85, exceeded: false, alert: null },
+			}),
+		);
+		const insignia = screen.getByText("Por superarse").closest("span") as HTMLElement;
+		expect(insignia.getAttribute("role")).toBe("status");
 		expect(screen.queryByRole("alert")).toBeNull();
 	});
 

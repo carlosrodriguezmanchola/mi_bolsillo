@@ -46,7 +46,7 @@ export function TodayControl({ targetId = "today" }: { targetId?: string }) {
 		<button
 			type="button"
 			onClick={goToToday}
-			className="fixed bottom-4 right-4 z-20 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-primary px-4 py-2 text-base font-medium text-primary-foreground shadow-lg hover:opacity-90"
+			className="fixed bottom-4 right-4 z-20 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-primary px-4 py-2 text-base font-medium text-on-primary shadow-lg shadow-text/25 hover:bg-primary-hover"
 		>
 			Ir a hoy
 		</button>

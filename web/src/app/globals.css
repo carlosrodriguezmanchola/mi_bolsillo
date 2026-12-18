@@ -1,76 +1,116 @@
 @import "tailwindcss";
 
-/* Colores con contraste WCAG 2.2 AA en modo claro y oscuro: texto normal ≥ 4,5:1 y bordes de controles ≥ 3:1. */
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --surface: #f4f4f5;
-  --border: #71717a;
-  --muted: #52525b;
-  --primary: #1d4ed8;
-  --primary-foreground: #ffffff;
-  --danger: #b91c1c;
-  --danger-surface: #fef2f2;
-  --warning: #92400e;
-  --warning-surface: #fffbeb;
-  --success: #166534;
-  --success-surface: #f0fdf4;
-  --info: #1e40af;
-  --info-surface: #eff6ff;
-  --ring: #1d4ed8;
-}
+/*
+ * Paleta de Mi Bolsillo (estilo blueprint). El bloque `@theme static` es la ÚNICA definición de
+ * colores de la web: Tailwind lo publica como variables CSS en `:root` y genera de él las
+ * utilidades (`bg-bg`, `text-text`, `bg-surface`, `text-alert-strong`...). Ningún componente ni
+ * hoja de estilos escribe un valor de color propio.
+ *
+ * Para cambiar un color se edita solo su valor aquí y se ejecuta
+ * `npm test -- tests/unit/palette.test.ts`: esa prueba falla si un par texto/fondo deja de
+ * cumplir WCAG 2.1 AA o si algún archivo de `src` usa un color fuera de estos tokens.
+ *
+ * Reglas de uso: el naranja (`alert*`) es solo para alertas, errores y acciones destructivas; el
+ * verde (`positive*`) solo para lo que va bien; el teal como texto solo sobre `bg` y `surface`.
+ * El estado nunca va solo en color. Detalle en
+ * `specs/006-unified-visual-identity/contracts/design-tokens.md`.
+ */
+@theme static {
+  /* Se elimina la paleta por defecto de Tailwind: no puede salir un color fuera de esta lista. */
+  --color-*: initial;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --surface: #18181b;
-    --border: #71717a;
-    --muted: #a1a1aa;
-    --primary: #60a5fa;
-    --primary-foreground: #0a0a0a;
-    --danger: #fca5a5;
-    --danger-surface: #2a1215;
-    --warning: #fcd34d;
-    --warning-surface: #291d08;
-    --success: #86efac;
-    --success-surface: #0f2417;
-    --info: #93c5fd;
-    --info-surface: #0f1b33;
-    --ring: #93c5fd;
-  }
+  /* Base (valores exactos de la presentación) */
+  --color-bg: #F4F4F0;
+  --color-surface: #FFFFFF;
+  --color-primary: #1E7A8C;
+  --color-text: #2B2F36;
+  --color-positive: #3BAA7A;
+  --color-alert: #F26B1D;
+
+  /* Primario y sus variantes */
+  --color-primary-hover: #216B7B;
+  --color-primary-surface: #E9F2F4;
+  --color-on-primary: var(--color-surface);
+
+  /* Positivo: la variante `strong` sirve para texto, íconos y rellenos con texto blanco */
+  --color-positive-strong: #2B7B58;
+  --color-positive-surface: #E7F5EF;
+
+  /* Alerta: la variante `strong` sirve para texto, íconos, bordes y rellenos con texto blanco */
+  --color-alert-strong: #B84A0B;
+  --color-alert-strong-hover: #9C4514;
+  --color-alert-surface: #FDEDE4;
+
+  /* Grises derivados del carbón */
+  --color-text-muted: #676A6E;
+  --color-border: #85888A;
+  --color-surface-muted: #E0E0DD;
+  --color-text-disabled: #909293;
+
+  /* Tonos de teal y carbón para gráficas (siempre con etiqueta de texto) */
+  --color-chart-1: #1E7A8C;
+  --color-chart-2: #245865;
+  --color-chart-3: #2B2F36;
+  --color-chart-4: #6B6D72;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
-  --color-border: var(--border);
-  --color-muted: var(--muted);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-danger: var(--danger);
-  --color-danger-surface: var(--danger-surface);
-  --color-warning: var(--warning);
-  --color-warning-surface: var(--warning-surface);
-  --color-success: var(--success);
-  --color-success-surface: var(--success-surface);
-  --color-info: var(--info);
-  --color-info-surface: var(--info-surface);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
+/* Un solo tema: controles nativos (selector de fecha, barras de desplazamiento) siempre claros. */
+:root {
+  color-scheme: light;
+  accent-color: var(--color-primary);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-bg);
+  color: var(--color-text);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
 /* Anillo de foco visible para teclado en todo control. */
 :focus-visible {
-  outline: 3px solid var(--ring);
+  outline: 3px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/*
+ * Barra de progreso del presupuesto: pista gris derivada del carbón y relleno según el estado
+ * (`data-state` lo pone `BudgetConsumption`): dentro del límite en verde oscuro; por superarse y
+ * superado en naranja oscuro. El estado también va en texto junto a la barra.
+ *
+ * Los selectores de WebKit y de Firefox van en reglas separadas y con declaraciones distintas
+ * (`background` y `background-color`): si el optimizador de CSS las une en una lista, el
+ * navegador descarta toda la regla por no reconocer uno de los pseudoelementos.
+ */
+.budget-progress {
+  --bar: var(--color-primary);
+  appearance: none;
+  border: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+}
+.budget-progress[data-state="within"] {
+  --bar: var(--color-positive-strong);
+}
+.budget-progress[data-state="near"],
+.budget-progress[data-state="exceeded"] {
+  --bar: var(--color-alert-strong);
+}
+.budget-progress::-webkit-progress-bar {
+  background: var(--color-surface-muted);
+}
+.budget-progress::-webkit-progress-value {
+  border-radius: 9999px;
+  background: var(--bar);
+}
+.budget-progress::-moz-progress-bar {
+  border-radius: 9999px;
+  background-color: var(--bar);
 }
 
 /* Quien prefiere menos movimiento no ve transiciones ni esqueletos animados. */

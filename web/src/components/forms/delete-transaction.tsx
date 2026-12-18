@@ -82,7 +82,7 @@ export function DeleteTransaction({
 
 	return (
 		<section className="flex w-full max-w-xl flex-col items-start gap-3 border-t border-border pt-6">
-			<p className="text-sm text-muted">Eliminar es permanente: no se puede deshacer.</p>
+			<p className="text-sm text-text-muted">Eliminar es permanente: no se puede deshacer.</p>
 			<Button type="button" variant="danger" onClick={() => setOpen(true)}>
 				{text.open}
 			</Button>

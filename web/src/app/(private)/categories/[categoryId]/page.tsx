@@ -53,20 +53,20 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
 					</h2>
 					<Link
 						href={`/categories/${category.id}/subcategories/new`}
-						className="inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2 font-medium hover:bg-surface"
+						className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-4 py-2 font-medium hover:bg-primary-surface"
 					>
 						Nueva subcategoría
 					</Link>
 				</div>
 				{subcategories.length === 0 ? (
-					<p className="text-muted">Esta categoría aún no tiene subcategorías.</p>
+					<p className="text-text-muted">Esta categoría aún no tiene subcategorías.</p>
 				) : (
 					<ul className="flex flex-col gap-2">
 						{subcategories.map((subcategory) => (
 							<li key={subcategory.id}>
 								<Link
 									href={`/categories/${category.id}/subcategories/${subcategory.id}`}
-									className="flex min-h-11 items-center gap-3 rounded-md border border-border px-4 py-2 hover:bg-surface"
+									className="flex min-h-11 items-center gap-3 rounded-md border border-border bg-surface px-4 py-2 hover:bg-primary-surface"
 								>
 									{subcategory.icon ? <CategoryIcon id={subcategory.icon} className="size-5 shrink-0" /> : null}
 									<span>{subcategory.name}</span>

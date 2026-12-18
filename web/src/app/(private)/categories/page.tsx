@@ -15,7 +15,7 @@ const filters = [
 ] as const;
 
 const createLink =
-	"inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground";
+	"inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-on-primary";
 
 export default async function CategoriesPage({ searchParams }: PageProps<"/categories">) {
 	const params = await searchParams;
@@ -43,7 +43,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/categ
 						key={filter.label}
 						href={filter.href}
 						aria-current={filter.type === type ? "page" : undefined}
-						className={`inline-flex min-h-11 items-center rounded-md border px-4 py-2 ${filter.type === type ? "border-primary bg-surface font-semibold" : "border-border"}`}
+						className={`inline-flex min-h-11 items-center rounded-md border px-4 py-2 ${filter.type === type ? "border-primary bg-primary-surface font-semibold" : "border-border bg-surface"}`}
 					>
 						{filter.label}
 					</Link>
@@ -51,7 +51,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/categ
 			</nav>
 
 			{categories.length === 0 ? (
-				<section className="flex flex-col items-start gap-3 rounded-md border border-border p-6">
+				<section className="flex flex-col items-start gap-3 rounded-md border border-border bg-surface p-6">
 					<p>
 						{type === null
 							? "Aún no tienes categorías. Crea la primera para empezar a registrar tus ingresos y gastos."
@@ -67,11 +67,11 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/categ
 						<li key={category.id}>
 							<Link
 								href={`/categories/${category.id}`}
-								className="flex min-h-14 items-center gap-4 rounded-md border border-border p-4 hover:bg-surface"
+								className="flex min-h-14 items-center gap-4 rounded-md border border-border bg-surface p-4 hover:bg-primary-surface"
 							>
 								<CategoryIcon id={category.icon} className="size-6 shrink-0" />
 								<span className="flex-1 font-medium">{category.name}</span>
-								<span className="text-sm text-muted">
+								<span className="text-sm text-text-muted">
 									{category.type === "INCOME" ? "Ingreso" : "Gasto"}
 									{category.budgetLimit !== null ? ` · Límite ${formatMoney(category.budgetLimit)}` : ""}
 								</span>

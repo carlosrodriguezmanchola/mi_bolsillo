@@ -37,13 +37,13 @@ export function TransactionList({
 
 	if (totalElements === 0) {
 		return (
-			<section className="flex flex-col items-start gap-3 rounded-md border border-border p-6">
+			<section className="flex flex-col items-start gap-3 rounded-md border border-border bg-surface p-6">
 				<p>
 					No hay {text.empty} en {formatMonthLabel(month)}.
 				</p>
 				<Link
 					href={`${text.base}/new`}
-					className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground"
+					className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-on-primary"
 				>
 					{text.create}
 				</Link>
@@ -59,19 +59,19 @@ export function TransactionList({
 				<li key={item.id}>
 					<Link
 						href={`${text.base}/${item.id}`}
-						className="flex min-h-14 flex-col gap-2 rounded-md border border-border p-4 hover:bg-surface sm:flex-row sm:items-center sm:gap-4"
+						className="flex min-h-14 flex-col gap-2 rounded-md border border-border bg-surface p-4 hover:bg-primary-surface sm:flex-row sm:items-center sm:gap-4"
 					>
 						<CategoryIcon id={icons[item.category.id] ?? ""} className="size-6 shrink-0" />
 						<span className="flex flex-1 flex-col">
 							<span className="font-medium">{item.description}</span>
-							<span className="text-sm text-muted">
+							<span className="text-sm text-text-muted">
 								{item.category.name}
 								{item.subcategory ? ` / ${item.subcategory.name}` : ""} · {methodOf(item)}
 							</span>
 						</span>
 						<span className="flex flex-col sm:items-end">
 							<span className="font-semibold">{formatMoney(item.amount)}</span>
-							<span className="text-sm text-muted">{formatDateTime(item.transactionDate)}</span>
+							<span className="text-sm text-text-muted">{formatDateTime(item.transactionDate)}</span>
 						</span>
 					</Link>
 				</li>

@@ -67,4 +67,58 @@ describe("BudgetRow", () => {
 		expect(within(filas[0]).queryByTestId("budget-consumption")).toBeNull();
 		expect(within(filas[1]).getByTestId("budget-consumption").textContent).toMatch(/5\.000,00/);
 	});
+	describe("estado de presupuesto (spec 006)", () => {
+		it("90 % sin superar: «Por superarse» y sigue sin aviso de alerta", () => {
+			fila({ ok: true, budget: estado({ spent: 90000, limit: 100000, usedPercentage: 90 }) as never });
+			expect(screen.getByText("Por superarse")).toBeTruthy();
+			expect(screen.queryByText("Superado")).toBeNull();
+			expect(screen.queryByRole("alert")).toBeNull();
+		});
+
+		it("40 %: «Dentro del límite»", () => {
+			fila({ ok: true, budget: estado({ spent: 40000, limit: 100000, usedPercentage: 40 }) as never });
+			expect(screen.getByText("Dentro del límite")).toBeTruthy();
+			expect(screen.queryByText("Por superarse")).toBeNull();
+		});
+
+		it("superada: «Superado» además del aviso con el texto exacto de la API", () => {
+			fila({
+				ok: true,
+				budget: estado({ spent: 150000, limit: 100000, usedPercentage: 150, exceeded: true, alert: "Superaste el presupuesto de esta categoría en este mes." }) as never,
+			});
+			expect(screen.getByText("Superado")).toBeTruthy();
+			expect(screen.getByRole("alert").textContent).toContain("Superaste el presupuesto de esta categoría en este mes.");
+		});
+
+		it("sin límite: ninguna insignia de estado ni barra", () => {
+			fila({ ok: true, budget: estado({ spent: 20000 }) as never });
+			for (const texto of ["Superado", "Por superarse", "Dentro del límite"]) expect(screen.queryByText(texto)).toBeNull();
+			expect(screen.queryByRole("progressbar")).toBeNull();
+		});
+
+		it.each([
+			["dentro del límite", { spent: 40000, limit: 100000, usedPercentage: 40 }, "within", "40"],
+			["por superarse", { spent: 90000, limit: 100000, usedPercentage: 90 }, "near", "90"],
+			["superado (el valor se topa en 100)", { spent: 150000, limit: 100000, usedPercentage: 150, exceeded: true, alert: "x" }, "exceeded", "100"],
+		])("la barra de progreso (%s) lleva su estado en data-state", (_nombre, datos, estadoEsperado, valor) => {
+			fila({ ok: true, budget: estado(datos) as never });
+			const barra = screen.getByRole("progressbar");
+			expect(barra.getAttribute("data-state")).toBe(estadoEsperado);
+			expect(barra.getAttribute("value")).toBe(valor);
+			expect(barra.getAttribute("aria-label")).toBe("Porcentaje del límite usado");
+			expect(barra.className).toContain("budget-progress");
+		});
+
+		it("la tarjeta es de superficie y su borde sigue el estado", () => {
+			const a = fila({ ok: true, budget: estado({ spent: 150000, limit: 100000, usedPercentage: 150, exceeded: true, alert: "x" }) as never });
+			expect(screen.getByRole("article").className).toContain("bg-surface");
+			expect(screen.getByRole("article").className).toContain("border-alert-strong");
+			a.unmount();
+			const b = fila({ ok: true, budget: estado({ spent: 90000, limit: 100000, usedPercentage: 90 }) as never });
+			expect(screen.getByRole("article").className).toContain("border-alert");
+			b.unmount();
+			fila({ ok: true, budget: estado({ spent: 40000, limit: 100000, usedPercentage: 40 }) as never });
+			expect(screen.getByRole("article").className).toContain("border-border");
+		});
+	});
 });

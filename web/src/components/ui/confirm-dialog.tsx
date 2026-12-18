@@ -64,7 +64,7 @@ export function ConfirmDialog({
 				// Un clic en el fondo tiene al propio `<dialog>` como objetivo; dentro del cuadro, no.
 				if (event.target === event.currentTarget && !pending) onCancel();
 			}}
-			className="m-auto w-[calc(100%-2rem)] max-w-md rounded-md border border-border bg-background p-0 text-foreground backdrop:bg-black/50"
+			className="m-auto w-[calc(100%-2rem)] max-w-md rounded-md border border-border bg-surface p-0 text-text backdrop:bg-text/50"
 		>
 			<div className="flex flex-col gap-4 p-5">
 				<h2 id={titleId} className="text-lg font-semibold">
