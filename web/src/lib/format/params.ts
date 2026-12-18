@@ -28,3 +28,14 @@ export function parseId(value: string): number | null {
 	const id = Number(value);
 	return Number.isSafeInteger(id) && id >= 1 ? id : null;
 }
+
+/**
+ * Dirección de la lista (`/incomes` o `/expenses`) a la que se vuelve tras eliminar un movimiento:
+ * el mes del movimiento y el aviso de eliminado. El mes se valida con `AAAA-MM`; si no cumple, se
+ * omite y la lista usa el mes actual. La ruta base es siempre una de las dos fijas, nunca texto
+ * recibido del cliente.
+ */
+export function deletedListUrl(basePath: "/incomes" | "/expenses", month: string): string {
+	const valid = parseMonth(month);
+	return valid ? `${basePath}?month=${valid}&deleted=1` : `${basePath}?deleted=1`;
+}

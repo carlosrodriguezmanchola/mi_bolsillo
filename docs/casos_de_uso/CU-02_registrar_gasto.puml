@@ -7,6 +7,8 @@ actor "Usuario" as usuario
 
 rectangle "Mi Bolsillo" {
   usecase "Registrar gasto" as CU02
+  usecase "Eliminar gasto" as CU02E
+  usecase "Confirmar eliminación" as CONF
   usecase "Validar datos del gasto" as VAL
   usecase "Seleccionar categoría" as CAT
   usecase "Actualizar balance disponible" as BAL
@@ -22,6 +24,11 @@ CU02 ..> BAL : <<include>>
 CU02 ..> PRE : <<include>>
 ALE ..> PRE : <<extend>>
 ERR ..> VAL : <<extend>>
+
+usuario --> CU02E
+CU02E ..> CONF : <<include>>
+CU02E ..> BAL : <<include>>
+CU02E ..> PRE : <<include>>
 
 note right of CU02
   **Actor:** Usuario
@@ -51,5 +58,39 @@ note right of CU02
 
   **Postcondición:** el gasto queda registrado y el
   balance disponible disminuye.
+end note
+
+note right of CU02E
+  **Eliminar gasto**
+  **Actor:** Usuario
+  **Precondición:** el usuario está en el detalle de un
+  gasto suyo (donde también lo modifica).
+
+  **Flujo principal:**
+  1. El usuario presiona "Eliminar gasto".
+  2. El sistema pide confirmación: muestra la descripción,
+     el valor y la fecha del gasto y avisa de que no se
+     puede deshacer.
+  3. El usuario confirma.
+  4. El sistema elimina el gasto de forma permanente.
+  5. El sistema actualiza el total de gastos, el balance
+     y el porcentaje usado del presupuesto de la categoría,
+     sin el valor eliminado.
+  6. El sistema vuelve a "Mis gastos" del mes del gasto
+     y muestra el mensaje "Gasto eliminado.".
+
+  **Flujos alternos:**
+  3a. El usuario cancela: no se elimina nada y se queda
+      en el detalle.
+  4a. El gasto no existe, ya se eliminó o no es del
+      usuario: el sistema responde "no encontrado" sin
+      revelar si existe, y muestra un mensaje claro.
+  5a. Con el gasto eliminado la categoría vuelve a estar
+      dentro de su límite: la alerta de presupuesto
+      excedido deja de mostrarse.
+
+  **Postcondición:** el gasto deja de existir y el
+  balance disponible aumenta. La categoría y la
+  subcategoría no se tocan.
 end note
 @enduml

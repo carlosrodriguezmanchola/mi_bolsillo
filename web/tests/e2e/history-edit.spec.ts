@@ -18,7 +18,7 @@ const dia = (mes: string, d: number, hora = "10:00") => `${mes}-${String(d).padS
 const visible = (page: import("@playwright/test").Page, texto: string | RegExp) =>
 	page.getByText(texto).filter({ visible: true });
 
-test("historial: orden, contenido, cambio de mes, paginación, página fuera de rango, mes vacío y sin borrado", async ({ page }) => {
+test("historial: orden, contenido, cambio de mes, paginación, página fuera de rango, mes vacío y sin borrar desde la lista", async ({ page }) => {
 	test.setTimeout(240_000);
 	await crearSesion(page, "hist");
 	await crearCategoria(page, { nombre: "Comida", tipo: "Gasto", logo: "Comida" });
@@ -90,7 +90,7 @@ test("historial: orden, contenido, cambio de mes, paginación, página fuera de 
 	await expect(visible(page, /No hay gastos en enero de 2020/)).toBeVisible();
 	await expect(page.getByRole("link", { name: "Registrar gasto" }).first()).toBeVisible();
 
-	// 10. No se ofrece ninguna forma de borrar.
+	// 10. La lista no ofrece borrar: eliminar se hace solo desde el detalle (spec 005).
 	await page.goto("/expenses");
 	await expect(page.getByRole("button", { name: /eliminar|borrar|quitar/i })).toHaveCount(0);
 	await expect(page.getByRole("link", { name: /eliminar|borrar/i })).toHaveCount(0);

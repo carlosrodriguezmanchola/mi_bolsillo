@@ -1,5 +1,6 @@
 package com.mibolsillo.backend.expense.service;
 
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -244,6 +245,26 @@ class ExpenseServiceTest {
 
 		assertThat(expenseService.sumInRange(USER_ID, from, to)).isEqualTo(new BigDecimal("1500.00"));
 		assertThat(expenseService.sumBefore(USER_ID, from)).isEqualTo(new BigDecimal("0.00"));
+	}
+
+	@Test
+	void delete_removesTheUsersExpense_withoutTouchingTheBudgetOrTheCategory() {
+		when(expenseRepository.deleteOwned(7L, USER_ID)).thenReturn(1);
+
+		expenseService.delete(USER_ID, 7L);
+
+		verify(expenseRepository).deleteOwned(7L, USER_ID);
+		// El consumo del presupuesto se calcula al consultarlo: no hay nada que recalcular.
+		verifyNoInteractions(budgetService, categoryService);
+	}
+
+	@Test
+	void delete_throwsNotFound_whenNothingWasDeleted() {
+		when(expenseRepository.deleteOwned(9L, USER_ID)).thenReturn(0);
+
+		assertThatThrownBy(() -> expenseService.delete(USER_ID, 9L))
+				.isInstanceOf(ResourceNotFoundException.class)
+				.hasMessage("El gasto no existe.");
 	}
 
 }

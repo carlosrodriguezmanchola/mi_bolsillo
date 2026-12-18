@@ -15,7 +15,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.mibolsillo.backend.category.model.Subcategory;
 import com.mibolsillo.backend.category.persistence.CategoryRepository;
+import com.mibolsillo.backend.category.persistence.SubcategoryRepository;
 import com.mibolsillo.backend.config.TimeProperties;
 import com.mibolsillo.backend.income.model.Income;
 import com.mibolsillo.backend.income.persistence.IncomeRepository;
@@ -44,6 +46,9 @@ class IncomeIntegrationTest {
 
 	@Autowired
 	private CategoryRepository categoryRepository;
+
+	@Autowired
+	private SubcategoryRepository subcategoryRepository;
 
 	@Autowired
 	private IncomeRepository incomeRepository;
@@ -206,6 +211,41 @@ class IncomeIntegrationTest {
 		assertThat(page.<List<String>>read("$.content[?(@.id == " + recent + ")].createdAt")).hasSize(1)
 				.doesNotContainNull();
 		assertThat(page.body()).contains("\"createdAt\":null");
+	}
+
+	@Test
+	void delete_removesTheIncomeFromTheHistoryAndTheBalance_keepingTheCategoryAndTheSubcategory() {
+		Subcategory extras = subcategoryRepository.save(
+				new Subcategory(categoryRepository.findByIdAndUserId(salario, ana).orElseThrow(), "Extras", null));
+		long target = api.post(ana, PATH, body(salario, "1500.00")
+				.replace("{", "{\"subcategoryId\":" + extras.getId() + ",")).expect(201).id("$.id");
+		long other = income();
+		String otherBefore = stored(other);
+		assertThat(api.get(ana, "/api/v1/balance?month=2026-12").expect(200).body()).contains("\"incomeTotal\":3000.00");
+
+		Reply deleted = api.delete(ana, PATH + "/" + target).expect(204);
+
+		assertThat(deleted.body()).isEmpty();
+		Reply history = api.get(ana, PATH + "?month=2026-12").expect(200);
+		assertThat(history.<Number>read("$.totalElements").longValue()).isEqualTo(1);
+		assertThat(history.<List<Number>>read("$.content[*].id")).extracting(Number::longValue).containsExactly(other);
+		api.get(ana, PATH + "/" + target).expect(404);
+		assertThat(stored(other)).isEqualTo(otherBefore);
+		assertThat(api.get(ana, "/api/v1/balance?month=2026-12").expect(200).body())
+				.contains("\"incomeTotal\":1500.00", "\"accumulatedBalance\":1500.00");
+		assertThat(categoryRepository.findByIdAndUserId(salario, ana)).isPresent();
+		assertThat(subcategoryRepository.findById(extras.getId())).isPresent();
+	}
+
+	@Test
+	void delete_ofTheOnlyIncomeOfTheMonth_leavesTheTotalAtZero() {
+		long only = income();
+
+		api.delete(ana, PATH + "/" + only).expect(204);
+
+		assertThat(api.get(ana, "/api/v1/balance?month=2026-12").expect(200).body()).contains("\"incomeTotal\":0.00");
+		assertThat(api.get(ana, PATH + "?month=2026-12").expect(200).<Number>read("$.totalElements").longValue())
+				.isZero();
 	}
 
 }

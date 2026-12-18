@@ -243,4 +243,28 @@ class ExpenseIntegrationTest {
 		assertThat(page.body()).contains("\"createdAt\":null");
 	}
 
+	@Test
+	void delete_removesTheExpenseFromTheHistory_keepingTheCategoryTheSubcategoryAndTheRest() {
+		Subcategory almuerzos = subcategoryRepository.save(
+				new Subcategory(categoryRepository.findByIdAndUserId(comida, ana).orElseThrow(), "Almuerzos", null));
+		long target = api.post(ana, PATH, body(comida, "20.00", "2026-12-02T12:00:00")
+				.replace("{", "{\"subcategoryId\":" + almuerzos.getId() + ",")).expect(201).id("$.id");
+		long other = expense();
+		String otherBefore = stored(other);
+		assertThat(api.get(ana, PATH + "?month=2026-12").expect(200).<Number>read("$.totalElements").longValue())
+				.isEqualTo(2);
+
+		Reply deleted = api.delete(ana, PATH + "/" + target).expect(204);
+
+		assertThat(deleted.body()).isEmpty();
+		Reply history = api.get(ana, PATH + "?month=2026-12").expect(200);
+		assertThat(history.<Number>read("$.totalElements").longValue()).isEqualTo(1);
+		assertThat(history.<List<Number>>read("$.content[*].id")).extracting(Number::longValue).containsExactly(other);
+		api.get(ana, PATH + "/" + target).expect(404);
+		assertThat(stored(other)).isEqualTo(otherBefore);
+		assertThat(categoryRepository.findByIdAndUserId(comida, ana)).isPresent();
+		assertThat(subcategoryRepository.findById(almuerzos.getId())).isPresent();
+		assertThat(expenseRepository.count()).isEqualTo(1);
+	}
+
 }

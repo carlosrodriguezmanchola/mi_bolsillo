@@ -7,6 +7,8 @@ actor "Usuario" as usuario
 
 rectangle "Mi Bolsillo" {
   usecase "Registrar ingreso" as CU01
+  usecase "Eliminar ingreso" as CU01E
+  usecase "Confirmar eliminación" as CONF
   usecase "Validar datos del ingreso" as VAL
   usecase "Seleccionar categoría" as CAT
   usecase "Actualizar balance disponible" as BAL
@@ -18,6 +20,10 @@ CU01 ..> VAL : <<include>>
 CU01 ..> CAT : <<include>>
 CU01 ..> BAL : <<include>>
 ERR ..> VAL : <<extend>>
+
+usuario --> CU01E
+CU01E ..> CONF : <<include>>
+CU01E ..> BAL : <<include>>
 
 note right of CU01
   **Actor:** Usuario
@@ -43,5 +49,34 @@ note right of CU01
 
   **Postcondición:** el ingreso queda registrado y
   el balance disponible aumenta.
+end note
+
+note right of CU01E
+  **Eliminar ingreso**
+  **Actor:** Usuario
+  **Precondición:** el usuario está en el detalle de un
+  ingreso suyo (donde también lo modifica).
+
+  **Flujo principal:**
+  1. El usuario presiona "Eliminar ingreso".
+  2. El sistema pide confirmación: muestra la descripción,
+     el valor y la fecha del ingreso y avisa de que no se
+     puede deshacer.
+  3. El usuario confirma.
+  4. El sistema elimina el ingreso de forma permanente.
+  5. El sistema actualiza el total de ingresos y el balance.
+  6. El sistema vuelve a "Mis ingresos" del mes del ingreso
+     y muestra el mensaje "Ingreso eliminado.".
+
+  **Flujos alternos:**
+  3a. El usuario cancela: no se elimina nada y se queda
+      en el detalle.
+  4a. El ingreso no existe, ya se eliminó o no es del
+      usuario: el sistema responde "no encontrado" sin
+      revelar si existe, y muestra un mensaje claro.
+
+  **Postcondición:** el ingreso deja de existir y el
+  balance disponible disminuye. La categoría y la
+  subcategoría no se tocan.
 end note
 @enduml

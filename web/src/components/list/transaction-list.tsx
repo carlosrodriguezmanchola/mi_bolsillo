@@ -16,8 +16,8 @@ const methodOf = (item: Item) => ("receiptMethod" in item ? item.receiptMethod :
 
 /**
  * Lista del historial de un mes, tal como la entrega la API (del más reciente al más antiguo).
- * La fecha se muestra cortando el texto, sin pasar por `Date`. No hay botón de borrado: la API
- * todavía no lo ofrece.
+ * La fecha se muestra cortando el texto, sin pasar por `Date`. La lista no ofrece borrar; el
+ * borrado está en el detalle del movimiento.
  */
 export function TransactionList({
 	kind,

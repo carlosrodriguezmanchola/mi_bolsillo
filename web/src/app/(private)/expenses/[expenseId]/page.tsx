@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { deleteExpenseAction } from "@/actions/expenses";
+import { DeleteTransaction } from "@/components/forms/delete-transaction";
 import { TransactionForm } from "@/components/forms/transaction-form";
 import { getCategories, getExpense, getSubcategories, unwrap } from "@/lib/api/reads";
 import { parseId } from "@/lib/format/params";
@@ -17,7 +19,7 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[expe
 	const subcategories = unwrap(await getSubcategories(expense.category.id)).map(({ id, name }) => ({ id, name }));
 
 	return (
-		<main>
+		<main className="flex flex-col gap-8">
 			<TransactionForm
 				mode="edit"
 				kind="expense"
@@ -32,6 +34,13 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[expe
 					method: expense.paymentMethod,
 					transactionDate: expense.transactionDate,
 				}}
+			/>
+			{/* Los datos de la confirmación son los guardados, no lo que se haya escrito sin guardar. */}
+			<DeleteTransaction
+				kind="expense"
+				summary={{ description: expense.description, amount: expense.amount, transactionDate: expense.transactionDate }}
+				action={deleteExpenseAction.bind(null, expense.id, expense.transactionDate.slice(0, 7))}
+				listHref={`/expenses?month=${expense.transactionDate.slice(0, 7)}`}
 			/>
 		</main>
 	);

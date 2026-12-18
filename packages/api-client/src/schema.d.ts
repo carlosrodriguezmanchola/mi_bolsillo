@@ -220,7 +220,14 @@ export interface paths {
          */
         put: operations["replaceIncome"];
         post?: never;
-        delete?: never;
+        /**
+         * Eliminar un ingreso
+         * @description Elimina de forma permanente un ingreso del usuario autenticado. No se puede deshacer.
+         *     El ingreso deja de contar en el historial, en los totales y en los saldos. No elimina
+         *     su categoría ni su subcategoría. Un ingreso de otro usuario, inexistente o ya eliminado
+         *     se responde igual: `404`.
+         */
+        delete: operations["deleteIncome"];
         options?: never;
         head?: never;
         /** Modificar parte de un ingreso */
@@ -269,7 +276,15 @@ export interface paths {
          */
         put: operations["replaceExpense"];
         post?: never;
-        delete?: never;
+        /**
+         * Eliminar un gasto
+         * @description Elimina de forma permanente un gasto del usuario autenticado. No se puede deshacer.
+         *     El gasto deja de contar en el historial, en los totales y en los saldos y, si su
+         *     categoría tiene límite, en el consumo del presupuesto del mes de su fecha (la alerta de
+         *     presupuesto excedido se recalcula sin él). No elimina su categoría ni su subcategoría.
+         *     Un gasto de otro usuario, inexistente o ya eliminado se responde igual: `404`.
+         */
+        delete: operations["deleteExpense"];
         options?: never;
         head?: never;
         /**
@@ -1310,6 +1325,29 @@ export interface operations {
             422: components["responses"]["BusinessRule"];
         };
     };
+    deleteIncome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incomeId: components["parameters"]["IncomeId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ingreso eliminado. Sin cuerpo. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     updateIncome: {
         parameters: {
             query?: never;
@@ -1450,6 +1488,29 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["BusinessRule"];
+        };
+    };
+    deleteExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expenseId: components["parameters"]["ExpenseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gasto eliminado. Sin cuerpo. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     updateExpense: {

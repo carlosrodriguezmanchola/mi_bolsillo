@@ -1,5 +1,9 @@
 package com.mibolsillo.backend.income.controller;
 
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.doThrow;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -33,6 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import com.mibolsillo.backend.common.GlobalExceptionHandler;
+import com.mibolsillo.backend.common.exception.ResourceNotFoundException;
 import com.mibolsillo.backend.config.JwtConfig;
 import com.mibolsillo.backend.config.ProblemDetailAuthenticationEntryPoint;
 import com.mibolsillo.backend.config.SecurityConfig;
@@ -161,6 +166,38 @@ class IncomeControllerTest {
 		mockMvc.perform(get(PATH + "/8")).andExpect(status().isUnauthorized());
 		mockMvc.perform(post(PATH).contentType(MediaType.APPLICATION_JSON).content("{}"))
 				.andExpect(status().isUnauthorized());
+		verifyNoInteractions(incomeService);
+	}
+
+	@Test
+	void delete_returnsNoContent_andPassesTheUserAndTheId() throws Exception {
+		mockMvc.perform(asUser(delete(PATH + "/8")))
+				.andExpect(status().isNoContent())
+				.andExpect(content().string(""));
+
+		verify(incomeService).delete(1L, 8L);
+	}
+
+	@Test
+	void delete_returnsNotFoundInSpanish_whenTheServiceCannotFindTheIncome() throws Exception {
+		doThrow(new ResourceNotFoundException("El ingreso no existe.")).when(incomeService).delete(1L, 9L);
+
+		mockMvc.perform(asUser(delete(PATH + "/9")))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.detail").value("El ingreso no existe."));
+	}
+
+	@Test
+	void delete_returnsBadRequest_whenTheIdIsNotANumber() throws Exception {
+		mockMvc.perform(asUser(delete(PATH + "/abc"))).andExpect(status().isBadRequest());
+
+		verifyNoInteractions(incomeService);
+	}
+
+	@Test
+	void delete_requiresAToken() throws Exception {
+		mockMvc.perform(delete(PATH + "/8")).andExpect(status().isUnauthorized());
+
 		verifyNoInteractions(incomeService);
 	}
 
